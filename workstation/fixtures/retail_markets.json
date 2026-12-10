@@ -1,0 +1,27 @@
+{
+  "source": "https://external-api.kalshi.com/trade-api/v2/events/KXLUTNICKOUT-26SEP?with_nested_markets=true",
+  "markets": [
+    {
+      "ticker": "KXLUTNICKOUT-26SEP-27FEB01",
+      "title": "Will Howard Lutnick be out as Commerce Secretary before Feb 1, 2027?",
+      "event_ticker": "KXLUTNICKOUT-26SEP",
+      "market_type": "binary",
+      "open_time": "2026-11-12T15:08:00Z",
+      "close_time": "2027-02-01T04:59:00Z",
+      "notional_value_dollars": "1.0000",
+      "rules_primary": "If Howard Lutnick leaves as Commerce Secretary after Issuance and before Feb 1, 2027 (ET), then the market resolves to Yes.",
+      "series_ticker": "KXLUTNICKOUT"
+    },
+    {
+      "ticker": "KXLUTNICKOUT-26SEP-27MAR01",
+      "title": "Will Howard Lutnick be out as Commerce Secretary before Mar 1, 2027?",
+      "event_ticker": "KXLUTNICKOUT-26SEP",
+      "market_type": "binary",
+      "open_time": "2026-11-12T15:08:00Z",
+      "close_time": "2027-03-01T04:59:00Z",
+      "notional_value_dollars": "1.0000",
+      "rules_primary": "If Howard Lutnick leaves as Commerce Secretary after Issuance and before Mar 1, 2027 (ET), then the market resolves to Yes.",
+      "series_ticker": "KXLUTNICKOUT"
+    }
+  ]
+}

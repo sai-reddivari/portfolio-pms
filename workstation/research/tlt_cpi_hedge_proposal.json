@@ -1,0 +1,154 @@
+{
+  "status": "research_proposal_unbooked",
+  "portfolio_name": "US Treasury Duration Sleeve (paper)",
+  "currency": "USD",
+  "initial_holdings_source": "assumed carry-in; mark is market data, acquisition price and lifetime P&L are unknown",
+  "initial_cash": "12330.00",
+  "holdings": [
+    {
+      "symbol": "TLT",
+      "shares": 1000,
+      "close_by_us_session": {
+        "2026-01-12": "87.67",
+        "2026-01-13": "87.82"
+      }
+    }
+  ],
+  "decision_utc": "2026-01-12T21:02:00Z",
+  "good_until_utc": "2026-01-13T12:30:00Z",
+  "instrument": {
+    "series": "KXCPI",
+    "ticker": "KXCPI-25DEC-T0.3",
+    "side": "YES",
+    "strike_pct_point": "0.3",
+    "comparison": "strictly_greater_than",
+    "observation": "one-decimal seasonally adjusted US December 2025 month-over-month CPI-U change",
+    "notional_usd": "1.00",
+    "expiration_value": "0.3%",
+    "trading_closed_at_utc": "2026-01-13T13:29:00Z",
+    "settled_at_utc": "2026-01-13T16:48:15.222981Z",
+    "settlement_yes_usd": "0.0000"
+  },
+  "entry_quote": {
+    "time_utc": "2026-01-12T21:02:00Z",
+    "yes_bid_usd": "0.4000",
+    "yes_ask_usd": "0.4300",
+    "quote_size": null
+  },
+  "proposed_order": {
+    "max_contracts": 500,
+    "buy_yes_limit_usd": "0.43",
+    "max_total_cost_usd": "250.00",
+    "participation_rate": "0.10",
+    "method": "Floor 10% of each subsequent non-block YES-taker trade at or below limit, ordered by timestamp and trade_id; cancel remaining quantity at cutoff. Simulated liquidity proxy; order-book queue position and depth unknown."
+  },
+  "fee_assumption": "For each modeled fill, ceiling to cents of 0.07 * qty * yes_price * (1 - yes_price). No settlement charge or FCM/broker surcharge. Time-specific broker fee unverified.",
+  "simulated_fills": [
+    {
+      "tape_trade_id": "20d2a5a3-1c22-4045-c6bf-116c5903f232",
+      "observed_at_utc": "2026-01-12T21:14:23.896275Z",
+      "tape_contracts": "22.00",
+      "observed_yes_trade_usd": "0.43",
+      "modeled_buy_yes_contracts": 2,
+      "modeled_fee_usd": "0.04"
+    },
+    {
+      "tape_trade_id": "5f77b358-e732-70ed-a32a-4523d2479c46",
+      "observed_at_utc": "2026-01-12T21:18:42.461912Z",
+      "tape_contracts": "55.00",
+      "observed_yes_trade_usd": "0.43",
+      "modeled_buy_yes_contracts": 5,
+      "modeled_fee_usd": "0.09"
+    },
+    {
+      "tape_trade_id": "4a7bc547-6c12-7651-c8c6-a15996ad9bea",
+      "observed_at_utc": "2026-01-12T21:20:39.672611Z",
+      "tape_contracts": "33.00",
+      "observed_yes_trade_usd": "0.43",
+      "modeled_buy_yes_contracts": 3,
+      "modeled_fee_usd": "0.06"
+    },
+    {
+      "tape_trade_id": "9ce53963-8476-5105-d9d6-7f60eeb9d127",
+      "observed_at_utc": "2026-01-13T03:04:53.503909Z",
+      "tape_contracts": "360.00",
+      "observed_yes_trade_usd": "0.41",
+      "modeled_buy_yes_contracts": 36,
+      "modeled_fee_usd": "0.61"
+    },
+    {
+      "tape_trade_id": "4f5f2430-ee76-4385-85ba-7c6bec8958d7",
+      "observed_at_utc": "2026-01-13T03:10:52.75133Z",
+      "tape_contracts": "1500.00",
+      "observed_yes_trade_usd": "0.41",
+      "modeled_buy_yes_contracts": 150,
+      "modeled_fee_usd": "2.54"
+    },
+    {
+      "tape_trade_id": "d89756d0-236a-4051-ce3b-128666a3a057",
+      "observed_at_utc": "2026-01-13T03:19:27.002869Z",
+      "tape_contracts": "1743.00",
+      "observed_yes_trade_usd": "0.41",
+      "modeled_buy_yes_contracts": 174,
+      "modeled_fee_usd": "2.95"
+    },
+    {
+      "tape_trade_id": "b10237d0-4309-4f83-111f-ad976203edb5",
+      "observed_at_utc": "2026-01-13T09:55:32.198072Z",
+      "tape_contracts": "11.00",
+      "observed_yes_trade_usd": "0.43",
+      "modeled_buy_yes_contracts": 1,
+      "modeled_fee_usd": "0.02"
+    },
+    {
+      "tape_trade_id": "b3a1a485-a6e1-5813-894a-ae490f596451",
+      "observed_at_utc": "2026-01-13T11:52:30.828101Z",
+      "tape_contracts": "25.00",
+      "observed_yes_trade_usd": "0.43",
+      "modeled_buy_yes_contracts": 2,
+      "modeled_fee_usd": "0.04"
+    },
+    {
+      "tape_trade_id": "bf6c0a14-c979-54f3-f508-1030fb1232f5",
+      "observed_at_utc": "2026-01-13T12:09:17.130621Z",
+      "tape_contracts": "10.00",
+      "observed_yes_trade_usd": "0.43",
+      "modeled_buy_yes_contracts": 1,
+      "modeled_fee_usd": "0.02"
+    },
+    {
+      "tape_trade_id": "ecf63091-a2c5-5313-c5c0-895c77632cbd",
+      "observed_at_utc": "2026-01-13T12:15:18.677422Z",
+      "tape_contracts": "204.00",
+      "observed_yes_trade_usd": "0.43",
+      "modeled_buy_yes_contracts": 20,
+      "modeled_fee_usd": "0.35"
+    }
+  ],
+  "unfilled": 106,
+  "reconciliation": {
+    "start_nav_usd": "100000.00",
+    "total_contracts": 394,
+    "total_premium_usd": "162.22",
+    "total_fees_usd": "6.72",
+    "settlement_credit_usd": "0.00",
+    "cash_after_settlement_usd": "12161.06",
+    "etf_pnl_usd": "150.00",
+    "event_net_pnl_usd": "-168.94",
+    "combined_pnl_usd": "-18.94",
+    "ending_nav_usd": "99981.06"
+  },
+  "sources": {
+    "market": "https://api.elections.kalshi.com/trade-api/v2/historical/markets/KXCPI-25DEC-T0.3",
+    "contract_terms": "https://assets.kalshi.com/contract_terms/CPI.pdf",
+    "minute_quote": "https://api.elections.kalshi.com/trade-api/v2/historical/markets/KXCPI-25DEC-T0.3/candlesticks?start_ts=1768251660&end_ts=1768251780&period_interval=1",
+    "trade_tape": "https://api.elections.kalshi.com/trade-api/v2/historical/trades?ticker=KXCPI-25DEC-T0.3&min_ts=1768251720&max_ts=1768307400&limit=1000",
+    "cpi_release": "https://www.bls.gov/news.release/archives/cpi_01132026.htm",
+    "tlt_primary_product": "https://www.ishares.com/us/products/239454/ishares-20-year-treasury-bond-etf",
+    "tlt_market_closes": "https://query1.finance.yahoo.com/v8/finance/chart/TLT?period1=1768176000&period2=1768435200&interval=1d&events=div%2Csplits",
+    "tlt_jan12_crosscheck": "https://www.sec.gov/Archives/edgar/data/1114446/000183988226001925/ubs_424b2-01092.htm",
+    "fee_schedule": "https://kalshi.com/fee-schedule",
+    "series_fees": "https://api.elections.kalshi.com/trade-api/v2/series/KXCPI",
+    "fee_history": "https://api.elections.kalshi.com/trade-api/v2/series/fee_changes?series_ticker=KXCPI&show_historical=true"
+  }
+}

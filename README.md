@@ -1,64 +1,34 @@
-# Portfolio PMS — synthetic integration
+# Paper portfolio workstation
 
-A local paper-portfolio integration that calls a pinned research replay, persists reconciled snapshots, and renders a read-only dashboard. This is a development fixture, not an operating fund, live trading system, or deployed PMS.
+A local Python workstation for booking simulated trades, inspecting positions and cash, and replaying an index-tracking ETF against its benchmark.
 
-## What is implemented
+## Run locally
 
-- Ten synthetic names: seven long and three short, over four fixture sessions spanning a weekend.
-- An unhedged control and a demonstration model put share the same core portfolio.
-- Independent gross/concentration limits and NAV reconciliation checks.
-- Immutable SQLite snapshots for local replay, and a PostgreSQL adapter with atomic private/public writes and idempotent delivery.
-- An allowlisted public projection and read-only WSGI dashboard. Synthetic data never passes the market-freshness endpoint.
-
-The separate research project owns ledger mathematics. This repository contains only its commit/file-hash manifest and a caller adapter, not its source. `research.lock.json` pins commit `c36518a8e4aa6b533e19e0346b21d3df863a3823`; the adapter refuses a source tree that differs from that manifest. Availability of that revision as a remotely installable release remains unverified.
-
-## Local preview and tests
-
-Open `preview/index.html` to inspect the synthetic fixture without installing the research dependency. `preview/snapshot.json` is the allowlisted public projection. Future-dated fixture observations are synthetic, not observed market prices.
-
-Run the unit suite from the repository root:
+Use Python 3.11 or later and a local PostgreSQL installation with `initdb`, `pg_ctl`, and `postgres` available. The demo creates its own cluster under `.local-runtime/`. Run these commands from the repo root.
 
 ```sh
-python3 -m unittest discover -s tests -v
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-runtime.txt
+.venv/bin/python -m workstation
 ```
 
-To replay the fixture, supply a separately obtained, matching research source tree and an environment with its dependencies installed:
+If PostgreSQL tools are outside your PATH, set `PMS_TEST_PG_BIN` to their directory. The server binds to loopback. The initial retail history import uses Kalshi’s public API. If pricing is unavailable, the booked positions and cash remain visible and the next launch retries. The SAIX replay uses the included SQLite seed and needs no API key.
+
+| View | What you can inspect |
+| --- | --- |
+| [Retail](http://127.0.0.1:8792/retail) | A USD 5,000 funded paper account, its two event-contract fills, fees, closing marks and NAV |
+| [SAIX full replication](http://127.0.0.1:8792/saix?policy=full-replication) | A ten-stock ETF replay with a subscription and redemption |
+| [SAIX cash first](http://127.0.0.1:8792/saix?policy=cash-first) | An alternative rebalance policy applied to the same fund events |
+| [Benchmark 1](http://127.0.0.1:8792/benchmarks/benchmark-1) | The reference basket, member weights and daily closes |
+
+Retail fills and cash entries are persisted in PostgreSQL. The two SAIX policies are comparison simulations. Each view links to its JSON response. Press Ctrl+C to close the web server. To stop its database, use `pg_ctl -D ".local-runtime/etf-reporting/cluster" -m fast -w stop`.
+
+## Verify and export
 
 ```sh
-python -m paper_pms \
-  --research-source /absolute/path/to/verified-research-source \
-  --database work/pms-fixture.db \
-  --output preview
+.venv/bin/python -m unittest workstation.saix_replay_test
+.venv/bin/python -m workstation.retail_acceptance
+.venv/bin/python -m workstation --export-demo paper-portfolio-demo.zip
 ```
 
-Create `work/` first. The verified replay environment used pandas 3.1.1, numpy 2.5.4, and scipy 1.18.1; a portable research dependency lock remains a release gate. The initial snapshot SHA-256 is `ce8c0b87e9b8bf5e5dae45995cd36cce324827688ce80ad0f8fae3d1db2430b7`. Repeating the same run returns `inserted:false`.
-
-Install `requirements-runtime.txt` in an isolated environment for the web/PostgreSQL adapter. Set `PMS_PUBLIC_DATABASE_URL` privately to a SELECT-only role, then run:
-
-```sh
-gunicorn --no-control-socket --bind 127.0.0.1:8080 paper_pms.web:application
-```
-
-`/health/live` checks process availability. `/health/freshness` returns 503 for this synthetic-only implementation. Database errors are sanitized. There are no public write routes or automatic migrations.
-
-## Validation
-
-Eleven unit tests and eight isolated PostgreSQL 18.6 acceptance tests passed. Coverage includes duplicate/concurrent delivery, changed-input rejection, transaction rollback/retry, append-only rules, strict boolean reconciliation, role restrictions, logical backup/restore, public projection, and WSGI reads. See `integration/README.md` for the disposable database harness. The PostgreSQL tests found and fixed a constraint that accepted the string `"true"` instead of JSON boolean `true`.
-
-The Linux amd64 web container also passed [GitHub Actions acceptance](https://github.com/sai-reddivari/portfolio-pms/actions/runs/42432304738): digest-pinned base image, non-root user, read-only filesystem, PostgreSQL-backed HTML/JSON, write rejection, and sanitized database-outage responses. Public database reads have a five-second statement timeout; a real lock-wait test confirms rollback and recovery. The image is web-only; it does not package the research worker dependency.
-
-These checks do not certify managed-cloud network/TLS behavior or a prospective trading ledger. A separate disposable DigitalOcean static-site smoke test passed deployment, unattended redeployment, HTTP health, and cleanup; that test did not deploy this PMS application.
-
-## Release gates and deployment review
-
-`deploy/app-spec.review.yaml`, `deploy/resources-review.json`, and the database schema/role scripts are review material, not authorization to provision resources. Automatic deployment and scheduled execution are disabled. Runtime secrets must be injected privately and never committed.
-
-Remaining gates:
-
-- A reviewed, installable upstream interface for incremental dated events, calendar accrual, valuation, and reconciliation.
-- Scheduler retry/backfill behavior, archive recovery, and managed-cloud network/TLS validation.
-- Repository-specific cloud source authorization and concrete resource review before persistent deployment.
-
-The fixture uses zero financing rate because upstream financing is session-based. It does not establish calendar-accrual correctness. All option marks are European model values; fills are simulated. The demonstration put is not a promoted research policy. There are no broker, LLM, or market-data API calls, corporate-action processing, or licensed datasets in this repository.
-
-Build an allowlisted local review archive with `python3 scripts/build_review_package.py`. Generated archives, machine-local evidence, credentials, database files, and the separate research source are excluded from Git.
+Unzip the export and open `index.html` to view all three portfolio reports offline. See the [code map and portfolio rules](workstation/README.md) and the [learning notebooks](workstation/notebooks/). The notebooks additionally use pandas, NumPy, SciPy and a Jupyter kernel.

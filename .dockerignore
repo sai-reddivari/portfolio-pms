@@ -1,5 +1,0 @@
-*
-!Dockerfile
-!requirements-runtime.txt
-!paper_pms/
-!paper_pms/*.py
