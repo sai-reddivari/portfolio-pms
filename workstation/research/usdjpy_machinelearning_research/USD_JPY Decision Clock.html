@@ -1,0 +1,410 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>USD/JPY Decision Clock</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+  /* Layout: a timing chart read left to right across two New York days; three candidate designs stacked as lanes under one shared clock; supporting panels below. */
+  :root {
+    --bg: #f6f4ee;          /* warm paper */
+    --panel: #ffffff;
+    --fg: #1b2230;          /* ink */
+    --muted: #5d6675;
+    --line: #d7d3c8;
+    --accent: #0f7b6c;      /* label window, teal-green */
+    --accent-soft: rgba(15,123,108,0.16);
+    --danger: #b3261e;      /* overlap */
+    --danger-soft: rgba(179,38,30,0.18);
+    --gap: #8b93a1;
+    --tokyo: rgba(214,126,39,0.28);
+    --london: rgba(118,92,186,0.26);
+    --newyork: rgba(33,98,184,0.26);
+    --tokyo-ink: #a85f14;
+    --london-ink: #5e4a9c;
+    --newyork-ink: #1d5aa8;
+    --decide: #1b2230;
+    --font-body: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141a22; --panel: #1c242e; --fg: #e8e6df; --muted: #a2aab6; --line: #313b47;
+      --accent: #45b89f; --accent-soft: rgba(69,184,159,0.22);
+      --danger: #e5675e; --danger-soft: rgba(229,103,94,0.24);
+      --gap: #7c8593;
+      --tokyo: rgba(230,150,70,0.30); --london: rgba(150,125,220,0.30); --newyork: rgba(80,140,230,0.30);
+      --tokyo-ink: #e9a35a; --london-ink: #b39ce6; --newyork-ink: #7fb0f0;
+      --decide: #e8e6df;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141a22; --panel: #1c242e; --fg: #e8e6df; --muted: #a2aab6; --line: #313b47;
+    --accent: #45b89f; --accent-soft: rgba(69,184,159,0.22);
+    --danger: #e5675e; --danger-soft: rgba(229,103,94,0.24);
+    --gap: #7c8593;
+    --tokyo: rgba(230,150,70,0.30); --london: rgba(150,125,220,0.30); --newyork: rgba(80,140,230,0.30);
+    --tokyo-ink: #e9a35a; --london-ink: #b39ce6; --newyork-ink: #7fb0f0;
+    --decide: #e8e6df;
+    color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-body); line-height: 1.5; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 56px; display: grid; gap: 28px; }
+  header h1 { font-size: clamp(26px, 3.4vw, 38px); margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; }
+  header p { max-width: 68ch; margin: 0; color: var(--muted); font-size: 16px; }
+  .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  h2 { font-size: 20px; margin: 0 0 4px; }
+  .lead { color: var(--muted); max-width: 70ch; margin: 0 0 12px; }
+  figure { margin: 0; }
+  .chart { overflow-x: auto; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 10px 6px; }
+  .chart svg { display: block; min-width: 980px; width: 100%; height: auto; font-family: var(--font-mono); }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; max-width: 80ch; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+  .controls button { font: 500 14px var(--font-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  .controls button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .controls button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .explain { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .explain > div { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+  .explain h3 { margin: 0 0 6px; font-size: 15px; }
+  .explain p, .explain li { margin: 0; font-size: 14px; }
+  .explain ul { padding-left: 18px; margin: 6px 0 0; display: grid; gap: 4px; }
+  .verdict { font-family: var(--font-mono); font-size: 13px; padding: 2px 8px; border-radius: 4px; display: inline-block; margin-bottom: 8px; }
+  .verdict.bad { background: var(--danger-soft); color: var(--danger); }
+  .verdict.ok { background: var(--accent-soft); color: var(--accent); }
+  .verdict.meh { background: rgba(139,147,161,0.2); color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  td.num, th.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+  .ok-mark { color: var(--accent); font-weight: 700; }
+  .bad-mark { color: var(--danger); font-weight: 700; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .cards div { min-width: 0; border-top: 2px solid var(--line); padding-top: 8px; }
+  .cards h3 { margin: 0 0 4px; font-size: 14px; font-family: var(--font-mono); font-weight: 600; }
+  .cards p { margin: 0; font-size: 14px; color: var(--muted); }
+  .note { font-size: 13px; color: var(--muted); }
+  @media (max-width: 760px) {
+    .explain { grid-template-columns: 1fr; }
+    .cards { grid-template-columns: 1fr 1fr; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .chart svg g[data-row] { transition: opacity 180ms ease; }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">USD/JPY · one-day-ahead label · all clocks in New York time, winter</div>
+    <h1>When do we decide, and what are we predicting?</h1>
+    <p>Two New York days laid end to end. Each design is a decision moment plus a label window. The one rule: everything the model uses must be measured before the label window opens.</p>
+  </header>
+
+  <section>
+    <div class="eyebrow">Figure 1</div>
+    <h2>The three designs on one clock</h2>
+    <p class="lead">Pick a design to highlight it. Red means the label window had already started before the decision. Dotted grey means the label starts later than the decision, which is harmless.</p>
+    <div class="controls" role="group" aria-label="Choose a design to highlight">
+      <button type="button" data-pick="old" aria-pressed="false">Old setup · decide 8:15pm, label fix-to-fix</button>
+      <button type="button" data-pick="a" aria-pressed="false">Design A · decide 8:15pm, label next fix</button>
+      <button type="button" data-pick="c" aria-pressed="true">Design C · decide 5pm, label close-to-close</button>
+      <button type="button" data-pick="all" aria-pressed="false">Show all</button>
+    </div>
+    <figure>
+      <div class="chart" id="fig1"></div>
+      <figcaption>Monday and Tuesday in New York time. Session bands show when Tokyo, London and New York are trading. Diamonds are decision moments; bars are label windows from anchor price to outcome price.</figcaption>
+    </figure>
+
+    <div class="explain" id="explain">
+      <div id="explain-left"></div>
+      <div id="explain-right"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Figure 2</div>
+    <h2>The rule, drawn</h2>
+    <p class="lead">Each feature is measured over an interval on Monday. The old label window (red band) covers Monday's New York session, so the US features sit inside it. The Design C window (green band) opens at 5pm, after every feature is finished.</p>
+    <figure>
+      <div class="chart" id="fig2"></div>
+      <figcaption>Feature measurement intervals against the two label windows. A feature whose bar ends inside the red band would let the model explain a move that already happened.</figcaption>
+    </figure>
+    <div class="tablewrap" style="margin-top:12px">
+      <table>
+        <thead><tr><th>Feature, Monday</th><th class="num">Measured by</th><th>Old setup (window 3am Mon → 3am Tue)</th><th>Design C (window 5pm Mon → 5pm Tue)</th></tr></thead>
+        <tbody>
+          <tr><td>US stock closes (SPY, QQQ, ARKK, SMH, GLD, TLT)</td><td class="num">4:00pm</td><td><span class="bad-mark">✕</span> inside the window</td><td><span class="ok-mark">✓</span> 1 hour before</td></tr>
+          <tr><td>VIX settle</td><td class="num">4:15pm</td><td><span class="bad-mark">✕</span> inside the window</td><td><span class="ok-mark">✓</span> 45 min before</td></tr>
+          <tr><td>US Treasury and TIPS yields</td><td class="num">~3:30pm</td><td><span class="bad-mark">✕</span> inside the window</td><td><span class="ok-mark">✓</span> 1.5 hours before</td></tr>
+          <tr><td>Fed noon exchange rates</td><td class="num">12:00pm</td><td><span class="bad-mark">✕</span> inside the window</td><td><span class="ok-mark">✓</span> 5 hours before</td></tr>
+          <tr><td>BOJ 5pm-Tokyo fixing</td><td class="num">3:00am</td><td>anchor of the window itself</td><td><span class="ok-mark">✓</span> 14 hours before</td></tr>
+          <tr><td>Tokyo stock indices (TOPIX, banks, electronics)</td><td class="num">1:30am</td><td><span class="ok-mark">✓</span> before</td><td><span class="ok-mark">✓</span> before</td></tr>
+          <tr><td>Japanese 2y and 10y yields</td><td class="num">1:00am</td><td><span class="ok-mark">✓</span> before</td><td><span class="ok-mark">✓</span> before</td></tr>
+          <tr><td>CFTC yen positions (last Tuesday's, released Friday)</td><td class="num">Fri 3:30pm</td><td><span class="ok-mark">✓</span> before</td><td><span class="ok-mark">✓</span> before</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Design C</div>
+    <h2>What the model knows at 5pm Monday</h2>
+    <p class="lead">Ages are measured from the moment each input was public in the market to the 5pm decision. Japanese inputs use the project rule: a published reproduction of a price counts as known when the market saw it.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Input</th><th class="num">Measured (ET)</th><th class="num">Counts as known</th><th class="num">Age at 5pm</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>FMP USD/JPY close, Monday</td><td class="num">5:00pm</td><td class="num">5:00pm</td><td class="num">0 h</td><td>The anchor price. Tomorrow's close versus this one is the label.</td></tr>
+          <tr><td>US stock closes</td><td class="num">4:00pm</td><td class="num">4:05pm</td><td class="num">1 h</td><td>Public immediately.</td></tr>
+          <tr><td>VIX</td><td class="num">4:15pm</td><td class="num">4:20pm</td><td class="num">0.7 h</td><td></td></tr>
+          <tr><td>Treasury and TIPS yields</td><td class="num">~3:30pm</td><td class="num">4:30pm</td><td class="num">1.5 h</td><td>Treasury posts the curve late afternoon.</td></tr>
+          <tr><td>Fed noon exchange rates</td><td class="num">12:00pm</td><td class="num">12:05pm</td><td class="num">5 h</td><td>Market price at noon; the Fed's table is a reproduction.</td></tr>
+          <tr><td>BOJ fixing, Monday</td><td class="num">3:00am</td><td class="num">3:05am</td><td class="num">14 h</td><td>Becomes a feature: the New York-session move is close ÷ fix.</td></tr>
+          <tr><td>TOPIX, banks, electronics, Monday</td><td class="num">1:30am</td><td class="num">1:35am</td><td class="num">15.5 h</td><td>Licensed J-Quants data, kept private.</td></tr>
+          <tr><td>Japanese 2y and 10y yields, Monday</td><td class="num">1:00am</td><td class="num">1:05am</td><td class="num">16 h</td><td>MOF prints the same numbers at 7:30pm.</td></tr>
+          <tr><td>Japanese overnight rate (TONA), Friday</td><td class="num">Fri</td><td class="num">Fri 9:05pm</td><td class="num">~3 days</td><td>An average computed after the fact; Monday's arrives 9pm Monday.</td></tr>
+          <tr><td>CFTC yen positions, last Tuesday</td><td class="num">Tue</td><td class="num">Fri 3:35pm</td><td class="num">~3 days</td><td>Weekly. Carried forward with an age column.</td></tr>
+          <tr><td>Broad dollar index</td><td class="num">weekly</td><td class="num">Mon 4:20pm</td><td class="num">up to 7 days</td><td>Fed computes it; weekly release.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:8px">Summer: add one hour to every Tokyo-derived time (the fix lands at 4:00am ET, the Tokyo close at 2:30am). Nothing changes in the ordering.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Vocabulary</div>
+    <div class="cards">
+      <div><h3>Anchor</h3><p>The specific price at a specific moment that the label starts from. Design C: the 5pm New York close.</p></div>
+      <div><h3>Label</h3><p>Yes or no: did the next anchor price beat this one by more than the hurdle? The hurdle is half of the trailing 20-day volatility.</p></div>
+      <div><h3>Decision time</h3><p>The moment we pretend to forecast. Every feature must be public before it. The label window must start at or after it.</p></div>
+      <div><h3>Overlap vs gap</h3><p>Overlap: label starts before the decision. That is nowcasting. Gap: label starts after the decision. Wastes a little, leaks nothing.</p></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  // ---------- shared scale: hours since Monday 00:00 ET -> x ----------
+  var W = 1180, LEFT = 150, RIGHT = 20, H0 = 0, H1 = 48;
+  var px = (W - LEFT - RIGHT) / (H1 - H0);
+  function x(h) { return LEFT + (h - H0) * px; }
+  function clampH(h) { return Math.max(H0, Math.min(H1, h)); }
+  function fmt(h) {
+    var hh = ((h % 24) + 24) % 24; var m = Math.round((hh % 1) * 60); var hi = Math.floor(hh);
+    var ap = hi >= 12 ? 'pm' : 'am'; var h12 = hi % 12; if (h12 === 0) h12 = 12;
+    return h12 + (m ? ':' + (m < 10 ? '0' + m : m) : '') + ap;
+  }
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) if (attrs.hasOwnProperty(k)) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+  // sessions, hours ET winter: Tokyo 19:00 prev -> 01:30, London 03:00 -> 11:30, New York 08:00 -> 17:00
+  var sessions = [
+    { name: 'Tokyo', fill: '--tokyo', ink: '--tokyo-ink', spans: [[-5, 1.5], [19, 25.5], [43, 49.5]] },
+    { name: 'London', fill: '--london', ink: '--london-ink', spans: [[3, 11.5], [27, 35.5]] },
+    { name: 'New York', fill: '--newyork', ink: '--newyork-ink', spans: [[8, 17], [32, 41]] }
+  ];
+
+  function axis(svg, yTop, yBottom) {
+    // day labels
+    svg.appendChild(el('text', { x: x(12), y: yTop - 26, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: 'currentColor' }, 'Monday'));
+    svg.appendChild(el('text', { x: x(36), y: yTop - 26, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: 'currentColor' }, 'Tuesday'));
+    for (var h = 0; h <= 48; h += 2) {
+      var major = (h % 24 === 0);
+      svg.appendChild(el('line', { x1: x(h), x2: x(h), y1: yTop - 6, y2: yBottom, stroke: css('--line'), 'stroke-width': major ? 1.5 : 1, 'stroke-dasharray': major ? '' : '2 4' }));
+      if (h < 48 && h % 4 === 0) svg.appendChild(el('text', { x: x(h), y: yTop - 10, 'text-anchor': 'middle', 'font-size': 11, fill: css('--muted') }, fmt(h)));
+    }
+    svg.appendChild(el('line', { x1: x(48), x2: x(48), y1: yTop - 6, y2: yBottom, stroke: css('--line'), 'stroke-width': 1.5 }));
+  }
+
+  function sessionLane(svg, y) {
+    svg.appendChild(el('text', { x: LEFT - 10, y: y + 22, 'text-anchor': 'end', 'font-size': 12, fill: 'currentColor' }, 'Markets open'));
+    sessions.forEach(function (s, i) {
+      var yy = y + i * 12;
+      s.spans.forEach(function (sp) {
+        var a = clampH(sp[0]), b = clampH(sp[1]); if (b <= a) return;
+        svg.appendChild(el('rect', { x: x(a), y: yy, width: x(b) - x(a), height: 10, fill: css(s.fill) }));
+      });
+      // legend swatch at right edge of lane
+      svg.appendChild(el('rect', { x: W - RIGHT + 2, y: yy, width: 0, height: 0, fill: 'none' }));
+    });
+    // legend text inside first spans
+    svg.appendChild(el('text', { x: x(19) + 4, y: y + 9, 'font-size': 10, fill: css('--tokyo-ink') }, 'Tokyo 7pm–1:30am'));
+    svg.appendChild(el('text', { x: x(3) + 4, y: y + 21, 'font-size': 10, fill: css('--london-ink') }, 'London 3am–11:30am'));
+    svg.appendChild(el('text', { x: x(8) + 4, y: y + 33, 'font-size': 10, fill: css('--newyork-ink') }, 'New York 8am–5pm'));
+  }
+
+  // ---------- Figure 1 ----------
+  function drawFig1(pick) {
+    var container = document.getElementById('fig1');
+    container.innerHTML = '';
+    var height = 470;
+    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + height, role: 'img', 'aria-label': 'Three label designs on a two-day New York clock: the old setup overlaps its own label window by seventeen hours, Design A leaves a seven-hour gap, Design C has neither.' });
+    svg.style.color = css('--fg');
+    var yAxisTop = 44;
+    axis(svg, yAxisTop, height - 10);
+    sessionLane(svg, 52);
+
+    // events on Monday, staggered label tiers
+    var events = [
+      { h: 1, t: 'JGB close', tier: 0 }, { h: 1.5, t: 'Tokyo close', tier: 1 }, { h: 3, t: 'BOJ fix', tier: 2 },
+      { h: 12, t: 'Fed noon rate', tier: 0 }, { h: 16, t: 'US close', tier: 0 }, { h: 16.25, t: 'VIX', tier: 1 },
+      { h: 16.5, t: 'Treasury', tier: 2 }, { h: 17, t: 'FX close', tier: 3 }, { h: 19, t: 'BTC bar', tier: 0 }, { h: 19.5, t: 'MOF prints JGB', tier: 1 }
+    ];
+    var yEv = 112;
+    svg.appendChild(el('text', { x: LEFT - 10, y: yEv + 14, 'text-anchor': 'end', 'font-size': 12, fill: 'currentColor' }, 'Monday events'));
+    svg.appendChild(el('line', { x1: x(0), x2: x(48), y1: yEv + 10, y2: yEv + 10, stroke: css('--line') }));
+    events.forEach(function (e) {
+      var ty = yEv + 26 + e.tier * 13;
+      svg.appendChild(el('line', { x1: x(e.h), x2: x(e.h), y1: yEv + 4, y2: ty - 9, stroke: css('--muted'), 'stroke-width': 1 }));
+      svg.appendChild(el('circle', { cx: x(e.h), cy: yEv + 10, r: 3, fill: e.h === 17 ? css('--accent') : css('--muted') }));
+      svg.appendChild(el('text', { x: x(e.h) + 3, y: ty, 'font-size': 10, fill: e.h === 17 ? css('--accent') : css('--muted'), 'font-weight': e.h === 17 ? 600 : 400 }, fmt(e.h) + ' ' + e.t));
+    });
+
+    // design lanes
+    var designs = [
+      { id: 'old', name: 'Old setup', sub: 'decide 8:15pm Mon · BOJ fix Mon → fix Tue', decide: 20.25, a: 3, b: 27, overlap: [3, 20.25] },
+      { id: 'a', name: 'Design A', sub: 'decide 8:15pm Mon · fix Tue → fix Wed', decide: 20.25, a: 27, b: 51, gap: [20.25, 27] },
+      { id: 'c', name: 'Design C', sub: 'decide 5pm Mon · close Mon → close Tue', decide: 17, a: 17, b: 41 }
+    ];
+    var y0 = 200, laneH = 84;
+    designs.forEach(function (d, i) {
+      var g = el('g', { 'data-row': d.id });
+      var y = y0 + i * laneH, bar = y + 30;
+      var dim = pick !== 'all' && pick !== d.id;
+      g.setAttribute('opacity', dim ? 0.28 : 1);
+      g.appendChild(el('text', { x: LEFT - 10, y: y + 18, 'text-anchor': 'end', 'font-size': 13, 'font-weight': 600, fill: 'currentColor' }, d.name));
+      g.appendChild(el('text', { x: LEFT - 10, y: y + 34, 'text-anchor': 'end', 'font-size': 10, fill: css('--muted') }, d.sub.split(' · ')[0]));
+      g.appendChild(el('text', { x: LEFT - 10, y: y + 47, 'text-anchor': 'end', 'font-size': 10, fill: css('--muted') }, d.sub.split(' · ')[1]));
+      g.appendChild(el('line', { x1: x(0), x2: x(48), y1: bar + 7, y2: bar + 7, stroke: css('--line') }));
+      // gap (dotted)
+      if (d.gap) {
+        g.appendChild(el('line', { x1: x(d.gap[0]), x2: x(d.gap[1]), y1: bar + 7, y2: bar + 7, stroke: css('--gap'), 'stroke-width': 3, 'stroke-dasharray': '3 5' }));
+        g.appendChild(el('text', { x: (x(d.gap[0]) + x(d.gap[1])) / 2, y: bar + 30, 'text-anchor': 'middle', 'font-size': 10, fill: css('--gap') }, 'gap 6¾ h: harmless'));
+      }
+      // label window
+      var a = clampH(d.a), b = clampH(d.b);
+      g.appendChild(el('rect', { x: x(a), y: bar, width: x(b) - x(a), height: 14, rx: 2, fill: css('--accent-soft'), stroke: css('--accent'), 'stroke-width': 1.5 }));
+      if (d.b > H1) g.appendChild(el('polygon', { points: (x(48) + 2) + ',' + bar + ' ' + (x(48) + 12) + ',' + (bar + 7) + ' ' + (x(48) + 2) + ',' + (bar + 14), fill: css('--accent') }));
+      // overlap hatched
+      if (d.overlap) {
+        g.appendChild(el('rect', { x: x(d.overlap[0]), y: bar, width: x(d.overlap[1]) - x(d.overlap[0]), height: 14, fill: 'url(#hatch)', stroke: css('--danger'), 'stroke-width': 1.5 }));
+        g.appendChild(el('text', { x: (x(d.overlap[0]) + x(d.overlap[1])) / 2, y: bar + 30, 'text-anchor': 'middle', 'font-size': 10, fill: css('--danger'), 'font-weight': 600 }, 'overlap 17¼ h: label already running, includes the whole New York session'));
+      }
+      // anchor + outcome dots
+      g.appendChild(el('circle', { cx: x(a), cy: bar + 7, r: 4, fill: css('--accent') }));
+      g.appendChild(el('text', { x: x(a), y: bar - 6, 'text-anchor': 'middle', 'font-size': 10, fill: css('--accent') }, 'anchor ' + fmt(d.a)));
+      if (d.b <= H1) {
+        g.appendChild(el('circle', { cx: x(b), cy: bar + 7, r: 4, fill: css('--accent') }));
+        g.appendChild(el('text', { x: x(b), y: bar - 6, 'text-anchor': 'middle', 'font-size': 10, fill: css('--accent') }, 'outcome ' + fmt(d.b)));
+      } else {
+        g.appendChild(el('text', { x: x(48) - 4, y: bar - 6, 'text-anchor': 'end', 'font-size': 10, fill: css('--accent') }, 'outcome Wed 3am →'));
+      }
+      // decision diamond
+      var dx = x(d.decide), dy = bar + 7;
+      g.appendChild(el('polygon', { points: dx + ',' + (dy - 9) + ' ' + (dx + 7) + ',' + dy + ' ' + dx + ',' + (dy + 9) + ' ' + (dx - 7) + ',' + dy, fill: css('--decide') }));
+      g.appendChild(el('text', { x: dx, y: bar + 44, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 600, fill: 'currentColor' }, 'decide ' + fmt(d.decide)));
+      svg.appendChild(g);
+    });
+
+    // hatch pattern def
+    var defs = el('defs', {});
+    var pat = el('pattern', { id: 'hatch', patternUnits: 'userSpaceOnUse', width: 6, height: 6, patternTransform: 'rotate(45)' });
+    pat.appendChild(el('rect', { width: 6, height: 6, fill: css('--danger-soft') }));
+    pat.appendChild(el('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: css('--danger'), 'stroke-width': 2 }));
+    defs.appendChild(pat); svg.insertBefore(defs, svg.firstChild);
+    container.appendChild(svg);
+  }
+
+  // ---------- Figure 2 ----------
+  function drawFig2() {
+    var container = document.getElementById('fig2');
+    container.innerHTML = '';
+    var feats = [
+      { n: 'US stock closes', a: 9.5, b: 16 },
+      { n: 'VIX settle', a: 9.5, b: 16.25 },
+      { n: 'Treasury yields', a: 8, b: 16.5 },
+      { n: 'Fed noon rates', a: 12, b: 12, point: true },
+      { n: 'BOJ fixing', a: 3, b: 3, point: true },
+      { n: 'Tokyo indices', a: -5, b: 1.5 },
+      { n: 'JGB yields', a: -5, b: 1 },
+      { n: 'CFTC positions', a: -48, b: -48.5, point: true, left: 'released Fri 3:30pm' }
+    ];
+    var top = 44, laneH = 24, y0 = 70;
+    var height = y0 + feats.length * laneH + 60;
+    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + height, role: 'img', 'aria-label': 'Feature measurement intervals on Monday against the old label window from 3am Monday and the Design C window from 5pm Monday. US features end inside the old window and before the Design C window.' });
+    svg.style.color = css('--fg');
+    axis(svg, top, height - 10);
+    // windows as bands behind lanes
+    var yBandTop = y0 - 8, yBandH = feats.length * laneH + 4;
+    svg.appendChild(el('rect', { x: x(3), y: yBandTop, width: x(27) - x(3), height: yBandH, fill: css('--danger-soft') }));
+    svg.appendChild(el('rect', { x: x(17), y: yBandTop, width: x(41) - x(17), height: yBandH, fill: css('--accent-soft') }));
+    svg.appendChild(el('text', { x: x(3) + 4, y: yBandTop + yBandH + 16, 'font-size': 11, fill: css('--danger'), 'font-weight': 600 }, 'Old window: 3am Mon → 3am Tue'));
+    svg.appendChild(el('text', { x: x(41) - 4, y: yBandTop + yBandH + 32, 'text-anchor': 'end', 'font-size': 11, fill: css('--accent'), 'font-weight': 600 }, 'Design C window: 5pm Mon → 5pm Tue'));
+    svg.appendChild(el('line', { x1: x(17), x2: x(17), y1: top - 6, y2: yBandTop + yBandH, stroke: css('--accent'), 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
+    svg.appendChild(el('text', { x: x(17) - 4, y: top + 8, 'text-anchor': 'end', 'font-size': 10, fill: css('--accent'), 'font-weight': 600 }, 'decide 5pm'));
+    feats.forEach(function (f, i) {
+      var y = y0 + i * laneH;
+      svg.appendChild(el('text', { x: LEFT - 10, y: y + 11, 'text-anchor': 'end', 'font-size': 12, fill: 'currentColor' }, f.n));
+      var insideOld = f.b > 3 && f.b < 27;
+      var col = insideOld ? css('--danger') : css('--fg');
+      if (f.left) {
+        svg.appendChild(el('text', { x: x(0) + 4, y: y + 11, 'font-size': 10, fill: css('--muted') }, '◂ ' + f.left));
+        return;
+      }
+      if (f.point) {
+        svg.appendChild(el('circle', { cx: x(f.a), cy: y + 7, r: 4, fill: col }));
+      } else {
+        var a = clampH(f.a), b = clampH(f.b);
+        svg.appendChild(el('rect', { x: x(a), y: y + 2, width: x(b) - x(a), height: 10, rx: 2, fill: col }));
+      }
+      svg.appendChild(el('text', { x: x(clampH(f.b)) + 6, y: y + 11, 'font-size': 10, fill: col }, 'ends ' + fmt(f.b) + (insideOld ? '  ✕ inside old window' : '  ✓ before 5pm')));
+    });
+    container.appendChild(svg);
+  }
+
+  // ---------- explanations ----------
+  var EXPL = {
+    old: {
+      left: '<span class="verdict bad">overlap · rejected</span><h3>What the old setup did</h3><p>The decision was 10:15am Tokyo, which is 8:15pm Monday in New York. The only yen price in the table was the BOJ fixing, so the label ran from Monday\'s fix (3am ET) to Tuesday\'s fix (3am ET).</p><ul><li>17¼ hours of the label window had already happened at decision time.</li><li>That stretch contains the whole Monday New York session.</li></ul>',
+      right: '<h3>Why that is a trap</h3><p>At 8:15pm the features include Monday\'s US yields, stock closes and VIX. The yen had already reacted to those during the New York session, and that reaction is inside the label. The model would be explaining a move that already happened. The score would look excellent and mean nothing.</p>'
+    },
+    a: {
+      left: '<span class="verdict meh">gap · clean but wasteful</span><h3>What Design A does</h3><p>Same 8:15pm decision, but the label is pushed forward: Tuesday\'s fix (3am ET) to Wednesday\'s fix. Nothing in the window has happened yet.</p><ul><li>A 6¾-hour gap between deciding and the window opening.</li><li>Information from that gap (Tokyo\'s Tuesday open) is simply unused.</li></ul>',
+      right: '<h3>What the model knows at 8:15pm</h3><p>Monday\'s US session, 4 hours old. Monday\'s Tokyo indices and fixing, about 17 hours old. Monday\'s Japanese yields, just printed by MOF at 7:30pm. Fine, but the anchor is a Tokyo reference rate, not a traded close, and the window starts late.</p>'
+    },
+    c: {
+      left: '<span class="verdict ok">no overlap, no gap · chosen</span><h3>What Design C does</h3><p>Decide at 5pm Monday, the moment the New York FX day closes. Anchor on that 5pm close. Label: Tuesday\'s 5pm close versus Monday\'s.</p><ul><li>The window opens exactly at the decision.</li><li>It covers one full Tokyo → London → New York cycle.</li></ul>',
+      right: '<h3>What the model knows at 5pm</h3><p>Everything from the US session, one hour old. Monday\'s Tokyo session, 14 to 16 hours old. The move from the 3am BOJ fix to the 5pm close becomes a feature in its own right: how the yen traded through New York today.</p><p style="margin-top:6px">The only input that is a day old is the Japanese overnight rate, which is computed after the fact.</p>'
+    },
+    all: {
+      left: '<h3>Reading the picture</h3><p>Diamond: when we decide. Bar: the label window from anchor price to outcome price. Red hatching: part of the window that was already over at decision time. Dotted grey: time between deciding and the window opening.</p>',
+      right: '<h3>The one rule</h3><p>Every feature must be measured before the label window opens. Overlap breaks the rule. A gap does not.</p>'
+    }
+  };
+  function setPick(p) {
+    document.querySelectorAll('.controls button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-pick') === p ? 'true' : 'false'); });
+    drawFig1(p);
+    document.getElementById('explain-left').innerHTML = EXPL[p].left;
+    document.getElementById('explain-right').innerHTML = EXPL[p].right;
+  }
+  document.querySelectorAll('.controls button').forEach(function (b) {
+    b.addEventListener('click', function () { setPick(b.getAttribute('data-pick')); });
+  });
+  var current = 'c';
+  setPick(current);
+  drawFig2();
+  // redraw on theme change so SVG colors follow tokens
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var onChange = function () { var p = document.querySelector('.controls button[aria-pressed="true"]'); setPick(p ? p.getAttribute('data-pick') : 'c'); drawFig2(); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+  }
+  new MutationObserver(function () { var p = document.querySelector('.controls button[aria-pressed="true"]'); setPick(p ? p.getAttribute('data-pick') : 'c'); drawFig2(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
+
+</body></html>

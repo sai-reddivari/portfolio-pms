@@ -1,0 +1,227 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>USD/JPY Feature Funnel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+  /* Layout: a vertical funnel of stage cards, each with a count bar, the criterion in words, and what left; the wrapper stage forks into three side-by-side panels; a last card for the final set. Palette: paper, sepia ink, sage green. */
+  :root {
+    --bg: #f5f5f2; --panel: #ffffff; --fg: #2b2d31; --muted: #6b7076; --line: #dcdfe3;
+    --accent: #2f5d8a; --accent-soft: rgba(47,93,138,0.12);      /* slate blue: model-side stages */
+    --sepia: #3b7f7a; --sepia-soft: rgba(59,127,122,0.14);       /* teal: pre-model filter stages */
+    --drop: #a65a52; --drop-soft: rgba(166,90,82,0.12);          /* muted brick: what left */
+    --font-display: "Source Serif 4", Georgia, serif; --font-body: "Public Sans", "Helvetica Neue", Arial, sans-serif; --font-mono: "IBM Plex Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1f2124; --panel: #272a2e; --fg: #e6e7e9; --muted: #a2a7ad; --line: #3a3e44;
+      --accent: #8ab4e0; --accent-soft: rgba(138,180,224,0.16);
+      --sepia: #7fc4bd; --sepia-soft: rgba(127,196,189,0.16);
+      --drop: #d9958c; --drop-soft: rgba(217,149,140,0.16);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1f2124; --panel: #272a2e; --fg: #e6e7e9; --muted: #a2a7ad; --line: #3a3e44;
+    --accent: #8ab4e0; --accent-soft: rgba(138,180,224,0.16);
+    --sepia: #7fc4bd; --sepia-soft: rgba(127,196,189,0.16);
+    --drop: #d9958c; --drop-soft: rgba(217,149,140,0.16);
+    color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-body); line-height: 1.5; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding-inline: 20px; padding-block: 30px 60px; display: grid; gap: 22px; }
+  .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 3.6vw, 40px); margin: 0 0 8px; letter-spacing: -0.01em; text-wrap: balance; }
+  header p { max-width: 72ch; margin: 0; color: var(--muted); font-size: 16px; }
+  .stage { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; grid-template-columns: 170px 1fr; gap: 18px; }
+  .stage.where { border-left: 4px solid var(--sepia); }
+  .stage.model { border-left: 4px solid var(--accent); }
+  .stage .tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .stage h2 { font-family: var(--font-display); font-weight: 600; font-size: 20px; margin: 2px 0 6px; }
+  .count { font-family: var(--font-mono); font-size: 30px; font-weight: 600; line-height: 1; margin: 4px 0 2px; }
+  .count small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+  .bar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; margin-top: 8px; }
+  .bar > i { display: block; height: 100%; background: var(--sepia); border-radius: 5px; }
+  .model .bar > i { background: var(--accent); }
+  .body p { margin: 0 0 6px; font-size: 14px; }
+  .body p:last-child { margin: 0; }
+  .body b { font-weight: 600; }
+  .crit { background: var(--sepia-soft); border-radius: 6px; padding: 8px 12px; font-size: 13.5px; margin: 6px 0; }
+  .model .crit { background: var(--accent-soft); }
+  .left { background: var(--drop-soft); border-radius: 6px; padding: 8px 12px; font-size: 13.5px; }
+  .left b { color: var(--drop); }
+  .mono { font-family: var(--font-mono); font-size: 12.5px; }
+  .arrow { display: grid; grid-template-columns: 170px 1fr; gap: 18px; align-items: center; margin: -6px 0; }
+  .arrow .chev { justify-self: center; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 14px solid var(--sepia); }
+  .arrow.model .chev { border-top-color: var(--accent); }
+  .arrow span { font-size: 13px; color: var(--muted); }
+  .fork { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .fork > div { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; border-top: 4px solid var(--sepia); }
+  .fork > div.chosen { border-top-color: var(--accent); }
+  .fork h3 { font-family: var(--font-display); font-weight: 600; font-size: 17px; margin: 0 0 4px; }
+  .fork .sub { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .fork p { margin: 0 0 6px; font-size: 13.5px; }
+  .fork .num { font-family: var(--font-mono); font-size: 24px; font-weight: 600; line-height: 1.1; }
+  .fork .num small { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .pill { display: inline-block; font-family: var(--font-mono); font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; }
+  .pill.bad { background: var(--drop-soft); color: var(--drop); }
+  .pill.ok { background: var(--accent-soft); color: var(--accent); }
+  .pill.meh { background: var(--sepia-soft); color: var(--sepia); }
+  .guide { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .guide > div { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .guide h3 { font-family: var(--font-display); font-weight: 600; font-size: 16px; margin: 0 0 6px; }
+  .guide p { margin: 0 0 6px; font-size: 14px; } .guide p:last-child { margin: 0; }
+  .fams { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .fam { font-family: var(--font-mono); font-size: 11.5px; padding: 3px 8px; border-radius: 4px; background: var(--sepia-soft); color: var(--fg); }
+  .note { font-size: 13px; color: var(--muted); max-width: 84ch; }
+  @media (max-width: 760px) { .stage, .arrow { grid-template-columns: 1fr; } .arrow .chev { justify-self: start; margin-left: 20px; } .fork, .guide { grid-template-columns: 1fr; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">USD/JPY · feature selection · what went in, what came out, and why</div>
+    <h1>The feature funnel</h1>
+    <p>Thirty-nine candidate features enter. Each stage removes some by a stated rule and passes the rest down. Counts are for the first training window (to October 2023); other windows differ by a few features. Everything below runs inside each training window, never on the quarter being predicted.</p>
+  </header>
+
+  <!-- Stage 0 -->
+  <div class="stage where">
+    <div>
+      <div class="tag">Start · pre-registered pool</div>
+      <div class="count">39<small>features</small></div>
+      <div class="bar"><i style="width:100%"></i></div>
+    </div>
+    <div class="body">
+      <h2>Eight economic families</h2>
+      <p>Each family tests a mechanism: the yen's own price history, relative interest rates, Japanese sectors, global risk, the dollar, commodities, speculative positioning, and scheduled events. Three interactions were declared in advance.</p>
+      <div class="fams">
+        <span class="fam">own price · 10</span><span class="fam">rates · 5</span><span class="fam">sectors · 4</span><span class="fam">risk · 8</span><span class="fam">dollar · 2</span><span class="fam">commodities · 2</span><span class="fam">positioning · 6</span><span class="fam">events · 1</span><span class="fam">interaction · 1</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow"><div class="chev"></div><span>No label is looked at yet.</span></div>
+
+  <!-- Stage A -->
+  <div class="stage where">
+    <div>
+      <div class="tag">Stage A · filter</div>
+      <div class="count">37<small>features</small></div>
+      <div class="bar"><i style="width:95%"></i></div>
+    </div>
+    <div class="body">
+      <h2>Correlation clusters</h2>
+      <div class="crit"><b>Rule.</b> Rank-correlate every pair on the training rows. Group features whose correlation is 0.90 or higher, using complete linkage so a group cannot form by chaining. Keep one representative per group, chosen by a rule written before any label was seen.</div>
+      <p>Also removed: constants and exact duplicates (none), and one feature held out of the linear stages only because it is an exact combination of two others (the yen-relative move equals the yen return minus the dollar basket).</p>
+      <div class="left"><b>Left here: 2.</b> The raw positioning share, merged with its own z-score (correlation 0.94). The short-yen stress state, merged with the volatility z-score (0.93). Both stay available as ingredients for the interaction tests.</div>
+    </div>
+  </div>
+
+  <div class="arrow"><div class="chev"></div><span>First look at the label, kept light on purpose.</span></div>
+
+  <!-- Stage B -->
+  <div class="stage where">
+    <div>
+      <div class="tag">Stage B · filter</div>
+      <div class="count">33<small>features</small></div>
+      <div class="bar"><i style="width:85%"></i></div>
+    </div>
+    <div class="body">
+      <h2>Mutual information screen</h2>
+      <div class="crit"><b>Rule.</b> Score each feature's mutual information with the label on each of three inner training folds. Mutual information measures any kind of dependence, not only straight-line dependence. Remove a feature only if it ranks in the bottom quarter on all three folds, is not the last of its family, and is not a declared interaction or one of its ingredients.</div>
+      <div class="left"><b>Left here: 4.</b> The 1-day return, the size of yesterday's move, the 5-over-20 volatility ratio, the 20-day distance from average. A fifth, the 5-day gap change, was bottom-quarter too but stayed because an interaction needs it.</div>
+      <p>Thirty-three survive. This is the last stage that protects families; from here no family is guaranteed a place.</p>
+    </div>
+  </div>
+
+  <div class="arrow model"><div class="chev"></div><span>Two selectors run side by side on the same 33 and their picks are combined.</span></div>
+
+  <!-- Stage C -->
+  <div class="stage model">
+    <div>
+      <div class="tag">Stage C · embedded + model-based</div>
+      <div class="count">34<small>shortlist</small></div>
+      <div class="bar"><i style="width:87%"></i></div>
+    </div>
+    <div class="body">
+      <h2>Elastic net, and permutation importance under a fixed tree model</h2>
+      <div class="crit"><b>Embedded: elastic-net logistic regression.</b> A logistic model fitted with a penalty that mixes L1 (which sets small coefficients exactly to zero, the selection) and L2 (which steadies the choice among correlated features). Penalty strength chosen on the inner folds. A feature is a <b>linear candidate</b> if its coefficient is non-zero in at least two of three inner folds.</div>
+      <div class="crit"><b>Model-based: grouped permutation importance.</b> Fit one small LightGBM with fixed settings. Shuffle each correlation group's columns and measure how much the validation score drops. A group is a <b>nonlinear candidate</b> if the drop is positive in at least two of three inner folds.</div>
+      <p><b>Shortlist = union</b> of linear and nonlinear candidates, plus the three declared interactions and their ingredients. A feature does not need the linear model's vote to reach the next stage.</p>
+      <p class="mono">First window: elastic net kept 31 of 32 at the weakest penalty (inner AUC 0.51, which says the linear stage found almost nothing to select on); permutation importance found no group positive twice; union + interactions = 34.</p>
+    </div>
+  </div>
+
+  <div class="arrow model"><div class="chev"></div><span>The wrapper stage was run two ways, then removed. All three paths are shown.</span></div>
+
+  <!-- Stage D fork -->
+  <div class="fork">
+    <div>
+      <h3>Wrapper, run A</h3>
+      <div class="sub">pre-registered settings</div>
+      <span class="pill bad">budget exhausted in 8 of 8 folds</span>
+      <p><b>Selector:</b> LightGBM, tree count by early stopping on 64-row inner quarters. Often 1 to 3 trees.</p>
+      <p><b>Search:</b> backward elimination, 400 fits per fold, stop when the smallest subset is within 0.005 of the best.</p>
+      <p><b>What happened:</b> 3 to 9 removal steps, then the budget ran out. The "selected" set was almost the whole shortlist.</p>
+      <div class="num">33 <small>of 34 selected · first window</small></div>
+      <p class="mono" style="margin-top:8px">out-of-sample mean AUC: LightGBM .534 · XGBoost .531 · CatBoost .547</p>
+    </div>
+    <div>
+      <h3>Wrapper, run B</h3>
+      <div class="sub">resourced settings</div>
+      <span class="pill bad">overfit the inner folds</span>
+      <p><b>Selector:</b> LightGBM fixed at 150 trees, so every subset is compared at equal capacity.</p>
+      <p><b>Search:</b> same backward elimination, 2,000 fits per fold. The budget never bound; every path pruned to a single feature.</p>
+      <p><b>What happened:</b> shortlists of 24 to 35 pruned to 3 to 16. Inner score rose by 0.07 to 0.21. Out of sample, two of three boosters fell below 0.5. On scrambled labels the same search produced the same inner gain.</p>
+      <div class="num">8 <small>of 35 selected · first window</small></div>
+      <p class="mono" style="margin-top:8px">out-of-sample mean AUC: LightGBM .493 · XGBoost .529 · CatBoost .483</p>
+    </div>
+    <div class="chosen">
+      <h3>No wrapper</h3>
+      <div class="sub">locked procedure</div>
+      <span class="pill ok">chosen by a rule written before the test</span>
+      <p><b>Selector:</b> none. The whole Stage C shortlist goes to the boosters, and their own regularisation does the pruning.</p>
+      <p><b>Why:</b> the wrapper was the stage both runs showed to do harm. A lock rule, fixed before this was tried, said: per booster, carry whichever of B-with-wrapper and no-wrapper scores higher on the eight development quarters. No-wrapper won for all three.</p>
+      <div class="num">34 <small>shortlist to the boosters · final fit</small></div>
+      <p class="mono" style="margin-top:8px">out-of-sample mean AUC: LightGBM .530 · XGBoost .534 · CatBoost .544</p>
+    </div>
+  </div>
+
+  <div class="arrow model"><div class="chev"></div><span>Same subset to all three boosters, same evaluation dates.</span></div>
+
+  <!-- Final -->
+  <div class="stage model">
+    <div>
+      <div class="tag">Final · to XGBoost, LightGBM, CatBoost</div>
+      <div class="count">34<small>features</small></div>
+      <div class="bar"><i style="width:87%"></i></div>
+    </div>
+    <div class="body">
+      <h2>The final feature set</h2>
+      <p>Under the locked procedure the final set is the Stage C shortlist of the full development window: 34 of the 39 candidates. Across the eight development windows the shortlists ranged from 24 to 35, so this is one draw from a noisy process, and the report presents it as "the features that survived the filter and embedded stages", not as a discovered truth.</p>
+      <p>Each booster then receives the same 34 columns, tunes on the same three inner folds, refits once on the full window, and predicts the reserved year once.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="eyebrow">Quick guide</div>
+    <div class="guide">
+      <div>
+        <h3>Filter, embedded, wrapper</h3>
+        <p><b>Filter</b> methods score features one at a time without fitting the final model (stages A and B).</p>
+        <p><b>Embedded</b> methods select as a side effect of fitting a model (the elastic net's zeroed coefficients, stage C).</p>
+        <p><b>Wrapper</b> methods try subsets and keep the one a model scores best on (stage D).</p>
+      </div>
+      <div>
+        <h3>Why it is run inside each window</h3>
+        <p>Every stage that looks at the label is refitted inside the training window of each out-of-sample quarter. So the quarter being predicted never influences which features are chosen. Scores from the inner folds are search scores; only the outer quarters measure performance.</p>
+      </div>
+      <div>
+        <h3>What the wrapper taught us</h3>
+        <p>A search that scores hundreds of subsets on about 190 validation rows will always find one that fits. Run B's inner gain of +0.11 reappeared at +0.12 on scrambled labels. That is why the locked procedure stops at stage C.</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">Counts are from the first training window; the mechanics are identical in every window. Mutual information and the elastic-net objective are written out in the report's Question 1 section. The four licensed Japanese sector features appear by name only.</p>
+</div>
+
+</body></html>

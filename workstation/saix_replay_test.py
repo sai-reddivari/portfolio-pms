@@ -8,7 +8,8 @@ from .strategies.saix import (
 )
 
 
-class SaixReplayTests(unittest.TestCase):
+class LegacyCloseFixtureTests(unittest.TestCase):
+    """Frozen comparison for the original close-only, prior-close opening convention."""
     @classmethod
     def setUpClass(cls):
         cls.symbols, cls.history = read_inputs()
@@ -104,6 +105,22 @@ class SaixReplayTests(unittest.TestCase):
         self.assertNotEqual(alternate["summary"]["fees_usd"], self.run_data["summary"]["fees_usd"])
         self.assertEqual(len(alternate["snapshots"]), 45)
 
+
+class NextOpenExecutionTests(unittest.TestCase):
+    def test_prior_close_decision_next_open_fill_and_eod_mark(self):
+        symbols = {1:"A",2:"B"}
+        closes = {START:{1:D(10),2:D(15)},OPENING:{1:D(14),2:D(21)}}
+        opens = {START:{1:D(9),2:D(14)},OPENING:{1:D(12),2:D(18)}}
+        r = replay(symbols,closes,opens=opens)
+        self.assertEqual([f["price"] for f in r["fills"]],[D(12),D(18)])
+        self.assertEqual(r["fills"][0]["quantity"],r["fills"][1]["quantity"])
+        self.assertTrue(all(f["price_date"]==OPENING and f["effective_at"][11:16]=="09:30"
+                            for f in r["fills"]))
+        self.assertTrue(all(o["decision_date"]==START for o in r["orders"] if o["reason"]=="seed"))
+        snap=r["snapshots"][-1]
+        self.assertEqual(snap["positions"][0]["close"],14)
+        self.assertEqual(snap["pnl"],sum(f["quantity"]*(closes[OPENING][f["instrument_id"]]-f["price"])-f["fee"]
+                                          for f in r["fills"]))
 
 if __name__ == "__main__":
     unittest.main()

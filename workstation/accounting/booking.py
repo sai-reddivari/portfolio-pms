@@ -31,11 +31,11 @@ def _ensure_retail_book(db):
     return portfolio_id, account_id, sleeve_id
 
 
-def _begin_booking(db, portfolio_id, account_id, sleeve_id, event_date, source, external_id, request):
+def _begin_booking(db, portfolio_id, account_id, sleeve_id, event_date, source, external_id, request, *, account_currency="USD"):
     # Serialize all cash and inventory decisions for this account.
-    if not db.execute("""SELECT 1 FROM paper_book.account WHERE portfolio_id=%s AND account_id=%s
-                         FOR UPDATE""", (portfolio_id, account_id)).fetchone():
-        raise ValueError("Account does not belong to this portfolio")
+    if not db.execute("""SELECT 1 FROM paper_book.account WHERE portfolio_id=%s AND account_id=%s AND currency=%s
+                         FOR UPDATE""", (portfolio_id, account_id, account_currency)).fetchone():
+        raise ValueError("Portfolio account or booking currency does not match")
     saved = db.execute("""SELECT booking_id,sleeve_id,event_date,request FROM paper_book.booking
                           WHERE account_id=%s AND source=%s AND external_id=%s""",
                        (account_id, source, external_id)).fetchone()

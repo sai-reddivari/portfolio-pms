@@ -1,5 +1,6 @@
 """Launch the local workstation or export its reports."""
 import argparse
+import subprocess
 from pathlib import Path
 from wsgiref.simple_server import make_server
 
@@ -8,12 +9,16 @@ from psycopg.conninfo import make_conninfo
 
 from .market_data.history import process_history
 from .reports.benchmark import publish
-from .reports.retail import valued_retail
+from .reports.retail_dashboard import report as retail_report
 from .retail import book_example
 from .storage.postgres import prepare
 from .web.export import export_demo
 from .web.routes import application
 from .web.views import retail_html
+from .storage.reference_sync import sync
+from .reports import factor_risk, algorithm_registry
+from .accounting.strategy import ensure_hierarchy
+from .reports.benchmark_registry import publish_registry
 
 
 def main():
@@ -29,6 +34,12 @@ def main():
         book_example(db)
         for error in process_history(db):
             print("Price history pending:",error,flush=True)
+        with db.transaction():
+            ensure_hierarchy(db)
+            sync(db)
+            publish_registry(db)
+            factor_risk.publish(db)
+            algorithm_registry.publish(db)
     dsn = make_conninfo(**common,user="saix_reader")
     if args.export_html or args.export_demo:
         with psycopg.connect(dsn) as db:
@@ -36,8 +47,14 @@ def main():
             if args.export_demo:
                 export_demo(db,args.export_demo)
             else:
-                args.export_html.write_text(retail_html(valued_retail(db),offline=True))
+                args.export_html.write_text(retail_html(retail_report(db),offline=True))
         return
+    from .accounting.strategy_closeout_worker import arm, load_status
+    if load_status().get("state") in {"WAITING","RETRYING"}:
+        try:
+            arm()
+        except (OSError,subprocess.SubprocessError) as exc:
+            print(f"Paper close-out worker could not rearm ({type(exc).__name__}).",flush=True)
     with make_server("127.0.0.1",args.port,application(dsn)) as server:
         print(f"Open http://127.0.0.1:{args.port}/retail",flush=True)
         server.serve_forever()

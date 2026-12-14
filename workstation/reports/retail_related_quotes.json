@@ -1,0 +1,171 @@
+{
+  "source": "Kalshi public market, event, series and top-of-book endpoints",
+  "proposed_budgets_usd": {
+    "KXNCAAF-27-WAKE": "25",
+    "KXNCAAF-27-ND": "75"
+  },
+  "quotes": {
+    "KXLUTNICKOUT-26SEP-27FEB01": {
+      "title": "Will Howard Lutnick be out as Commerce Secretary before Feb 1, 2027?",
+      "rule": "If Howard Lutnick leaves as Commerce Secretary after Issuance and before Feb 1, 2027 (ET), then the market resolves to Yes.",
+      "opens_at": "2026-11-12T15:08:00Z",
+      "market_status": "active",
+      "observed_at": "2026-12-10T10:00:45.175535+00:00",
+      "yes_bid": [
+        "0.3400",
+        "200.00"
+      ],
+      "no_bid": [
+        "0.6500",
+        "4.25"
+      ],
+      "fee_type": "quadratic",
+      "fee_multiplier": 1,
+      "venue_active": true
+    },
+    "KXLUTNICKOUT-26SEP-27MAR01": {
+      "title": "Will Howard Lutnick be out as Commerce Secretary before Mar 1, 2027?",
+      "rule": "If Howard Lutnick leaves as Commerce Secretary after Issuance and before Mar 1, 2027 (ET), then the market resolves to Yes.",
+      "opens_at": "2026-11-12T15:08:00Z",
+      "market_status": "active",
+      "observed_at": "2026-12-10T10:00:45.465809+00:00",
+      "yes_bid": [
+        "0.5000",
+        "12.00"
+      ],
+      "no_bid": [
+        "0.4900",
+        "5442.16"
+      ],
+      "fee_type": "quadratic",
+      "fee_multiplier": 1,
+      "venue_active": true
+    },
+    "KXNCAAF-27-WAKE": {
+      "title": "Will Wake Forest win the College Football Playoff National Championship?",
+      "rule": "If Wake Forest wins the College Football Playoff National Championship Game, then the market resolves to Yes.",
+      "opens_at": "2026-10-26T22:00:00Z",
+      "market_status": "active",
+      "observed_at": "2026-12-10T10:00:45.797251+00:00",
+      "yes_bid": [
+        "0.0600",
+        "153617.04"
+      ],
+      "no_bid": [
+        "0.9300",
+        "2615248.88"
+      ],
+      "fee_type": "quadratic_with_maker_fees",
+      "fee_multiplier": 1,
+      "venue_active": true
+    },
+    "KXNCAAF-27-ND": {
+      "title": "Will Notre Dame win the College Football Playoff National Championship?",
+      "rule": "If Notre Dame wins the College Football Playoff National Championship Game, then the market resolves to Yes.",
+      "opens_at": "2026-01-21T22:00:00Z",
+      "market_status": "active",
+      "observed_at": "2026-12-10T10:00:46.134877+00:00",
+      "yes_bid": [
+        "0.2000",
+        "32574.32"
+      ],
+      "no_bid": [
+        "0.7900",
+        "2596520.94"
+      ],
+      "fee_type": "quadratic_with_maker_fees",
+      "fee_multiplier": 1,
+      "venue_active": true
+    },
+    "KXNCAAFSF-27-TEX": {
+      "title": "Will Texas qualify for the College Football Playoff Semifinals in the 2026-27 season?",
+      "rule": "If Texas qualifies for the College Football Playoff Semifinals in the 2026-27 season, then the market resolves to Yes.",
+      "opens_at": "2026-06-24T20:15:00Z",
+      "market_status": "active",
+      "observed_at": "2026-12-10T10:00:46.429290+00:00",
+      "yes_bid": [
+        "0.5600",
+        "55.65"
+      ],
+      "no_bid": [
+        "0.4300",
+        "707.54"
+      ],
+      "fee_type": "quadratic",
+      "fee_multiplier": 1,
+      "venue_active": true
+    },
+    "KXNCAAFSF-27-ND": {
+      "title": "Will Notre Dame qualify for the College Football Playoff Semifinals in the 2026-27 season?",
+      "rule": "If Notre Dame qualifies for the College Football Playoff Semifinals in the 2026-27 season, then the market resolves to Yes.",
+      "opens_at": "2026-06-24T20:15:00Z",
+      "market_status": "active",
+      "observed_at": "2026-12-10T10:00:46.760145+00:00",
+      "yes_bid": [
+        "0.7000",
+        "7035.25"
+      ],
+      "no_bid": [
+        "0.2900",
+        "5020.34"
+      ],
+      "fee_type": "quadratic",
+      "fee_multiplier": 1,
+      "venue_active": true
+    },
+    "KXNCAAFSF-27-TENN": {
+      "title": "Will Tennessee qualify for the College Football Playoff Semifinals in the 2026-27 season?",
+      "rule": "If Tennessee qualifies for the College Football Playoff Semifinals in the 2026-27 season, then the market resolves to Yes.",
+      "opens_at": "2026-06-24T20:15:00Z",
+      "market_status": "active",
+      "observed_at": "2026-12-10T10:00:47.093264+00:00",
+      "yes_bid": [
+        "0.2000",
+        "51.36"
+      ],
+      "no_bid": [
+        "0.7900",
+        "65.42"
+      ],
+      "fee_type": "quadratic",
+      "fee_multiplier": 1,
+      "venue_active": true
+    },
+    "KXNCAAFSF-27-IOWA": {
+      "title": "Will Iowa qualify for the College Football Playoff Semifinals in the 2026-27 season?",
+      "rule": "If Iowa qualifies for the College Football Playoff Semifinals in the 2026-27 season, then the market resolves to Yes.",
+      "opens_at": "2026-06-24T20:15:00Z",
+      "market_status": "active",
+      "observed_at": "2026-12-10T10:00:47.399698+00:00",
+      "yes_bid": [
+        "0.1000",
+        "71.10"
+      ],
+      "no_bid": [
+        "0.8900",
+        "4252.13"
+      ],
+      "fee_type": "quadratic",
+      "fee_multiplier": 1,
+      "venue_active": true
+    },
+    "KXNCAAFSF-27-WAKE": {
+      "title": "Will Wake Forest qualify for the College Football Playoff Semifinals in the 2026-27 season?",
+      "rule": "If Wake Forest qualifies for the College Football Playoff Semifinals in the 2026-27 season, then the market resolves to Yes.",
+      "opens_at": "2026-12-06T18:25:00Z",
+      "market_status": "active",
+      "observed_at": "2026-12-10T10:00:47.683000+00:00",
+      "yes_bid": [
+        "0.4500",
+        "522.41"
+      ],
+      "no_bid": [
+        "0.5400",
+        "31.91"
+      ],
+      "fee_type": "quadratic",
+      "fee_multiplier": 1,
+      "venue_active": true
+    }
+  }
+}

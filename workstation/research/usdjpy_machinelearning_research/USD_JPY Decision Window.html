@@ -1,0 +1,297 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>USD/JPY Decision Window</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+  /* Layout: one two-day timeline in New York time with the decision moment and the label window, input lanes ending before the window, a legend, a knowledge table and a short guide. Palette: neutral off-white and charcoal, slate blue for the target, teal for inputs, grey for calendar flags. */
+  :root {
+    --bg: #f5f5f2;
+    --panel: #ffffff;
+    --fg: #2b2d31;
+    --muted: #6b7076;
+    --line: #dcdfe3;
+    --target: #2f5d8a;            /* slate blue: the thing we predict */
+    --target-soft: rgba(47,93,138,0.12);
+    --input: #3b7f7a;             /* teal: the inputs (features) */
+    --input-soft: rgba(59,127,122,0.16);
+    --calendar: #8a8f96;          /* grey: calendar flags, known in advance */
+    --tokyo: rgba(120,120,120,0.16);
+    --london: rgba(120,120,120,0.24);
+    --newyork: rgba(120,120,120,0.32);
+    --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --font-body: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1f2124; --panel: #272a2e; --fg: #e6e7e9; --muted: #a2a7ad; --line: #3a3e44;
+      --target: #8ab4e0; --target-soft: rgba(138,180,224,0.16);
+      --input: #7fc4bd; --input-soft: rgba(127,196,189,0.18);
+      --calendar: #9aa0a6;
+      --tokyo: rgba(200,200,200,0.14); --london: rgba(200,200,200,0.2); --newyork: rgba(200,200,200,0.27);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1f2124; --panel: #272a2e; --fg: #e6e7e9; --muted: #a2a7ad; --line: #3a3e44;
+    --target: #8ab4e0; --target-soft: rgba(138,180,224,0.16);
+    --input: #7fc4bd; --input-soft: rgba(127,196,189,0.18);
+    --calendar: #9aa0a6;
+    --tokyo: rgba(200,200,200,0.14); --london: rgba(200,200,200,0.2); --newyork: rgba(200,200,200,0.27);
+    color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-body); line-height: 1.5; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding-inline: 20px; padding-block: 30px 60px; display: grid; gap: 28px; }
+  .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 3.6vw, 40px); margin: 0 0 8px; letter-spacing: -0.01em; text-wrap: balance; }
+  h2 { font-family: var(--font-display); font-weight: 600; font-size: 22px; margin: 0 0 6px; }
+  header p, .lead { max-width: 72ch; margin: 0; color: var(--muted); font-size: 16px; }
+  .lead { font-size: 15px; margin-bottom: 12px; }
+  figure { margin: 0; }
+  .chart { overflow-x: auto; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 12px 8px; }
+  .chart svg { display: block; min-width: 1180px; width: 100%; height: auto; font-family: var(--font-mono); }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; max-width: 84ch; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 13px; margin: 0 0 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .sw { display: inline-block; width: 26px; height: 10px; border-radius: 3px; }
+  .sw.target { background: var(--target); }
+  .sw.input { background: var(--input-soft); border: 1px solid var(--input); }
+  .sw.known { width: 10px; height: 10px; border-radius: 50%; background: var(--input); }
+  .sw.cal { background: transparent; border: 1.5px dashed var(--calendar); }
+  .sw.diamond { width: 11px; height: 11px; background: var(--target); transform: rotate(45deg); border-radius: 1px; }
+  .guide { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .guide > div { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .guide h3 { font-family: var(--font-display); font-weight: 600; font-size: 16px; margin: 0 0 6px; }
+  .guide p { margin: 0 0 6px; font-size: 14px; } .guide p:last-child { margin: 0; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 860px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  th { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--bg); }
+  td.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.role { font-family: var(--font-mono); font-size: 11px; white-space: nowrap; }
+  td.role.t { color: var(--target); font-weight: 600; } td.role.i { color: var(--input); font-weight: 600; } td.role.c { color: var(--calendar); font-weight: 600; }
+  tr.target-row td:first-child { border-left: 3px solid var(--target); }
+  tr.input-row td:first-child { border-left: 3px solid var(--input); }
+  tr.cal-row td:first-child { border-left: 3px solid var(--calendar); }
+  .rule { background: var(--target-soft); border-left: 3px solid var(--target); padding: 12px 16px; border-radius: 0 8px 8px 0; max-width: 84ch; }
+  .rule p { margin: 0; font-size: 15px; }
+  .note { font-size: 13px; color: var(--muted); max-width: 84ch; }
+  @media (max-width: 760px) { .guide { grid-template-columns: 1fr; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">USD/JPY · one-day-ahead label · New York time, winter clock</div>
+    <h1>The decision window</h1>
+    <p>At 5pm New York on a trading day we ask one question: will tomorrow's 5pm price beat today's by more than the hurdle? Everything the model uses must already be measured by 5pm today. Nothing inside the window has happened yet.</p>
+  </header>
+
+  <div class="rule">
+    <p><b>The one rule.</b> Draw each input's measurement interval on the clock. Draw the label window. The input's interval must end before the window opens. If the two overlap, the model is explaining a move that already happened, not forecasting one.</p>
+  </div>
+
+  <section>
+    <div class="eyebrow">Figure 1</div>
+    <h2>Monday 5pm to Tuesday 5pm, with every input in its place</h2>
+    <p class="lead">Blue is the target: the decision moment, the anchor price and the label window. Teal is an input: the stretch of time it summarises, with a dot at the moment it counts as known. Grey dashed is a calendar flag, known in advance.</p>
+    <div class="legend">
+      <span><i class="sw diamond"></i> decision, 5pm Monday</span>
+      <span><i class="sw target"></i> target: label window, anchor to outcome</span>
+      <span><i class="sw input"></i> input: measured over this stretch</span>
+      <span><i class="sw known"></i> input counts as known here</span>
+      <span><i class="sw cal"></i> calendar flag for the window, known in advance</span>
+    </div>
+    <figure>
+      <div class="chart" id="fig1"></div>
+      <figcaption>Two New York days. Grey bands show when Tokyo, London and New York are trading. Inputs are grouped by family. Japanese items shift one hour later in summer; nothing changes in the ordering. The dollar basket uses the same 5pm closes as the target, from the same vendor.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="eyebrow">Quick guide</div>
+    <div class="guide">
+      <div>
+        <h3>Target: anchor and outcome</h3>
+        <p>The <b>anchor</b> is today's 5pm close. The <b>outcome</b> is tomorrow's 5pm close. The label is 1 when the outcome beats the anchor by more than the hurdle, and 0 otherwise.</p>
+        <p>The hurdle is half of the last twenty days' volatility. So "up" means "up by a meaningful amount for current conditions", not just up.</p>
+      </div>
+      <div>
+        <h3>Inputs: measured, then known</h3>
+        <p>The teal bar is the stretch of time an input summarises. A 5-day return is measured over five sessions; the bar shows the last of them.</p>
+        <p>The dot is the moment the number was public in the market. For a Tokyo price that the ministry prints later, the project counts the moment the market saw it.</p>
+      </div>
+      <div>
+        <h3>Fresh and stale</h3>
+        <p>US inputs are an hour old at 5pm. Tokyo inputs are 14 to 16 hours old. Positioning is weekly and carries an age column so the model knows how stale it is.</p>
+        <p>The window holds Tokyo's Tuesday, London's Tuesday and New York's Tuesday. One full cycle, no overlap, no gap.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">What the model knows at 5pm Monday</div>
+    <h2>Every input, when it was measured, when it counts as known</h2>
+    <p class="lead">Ages run from the moment the input was public to the 5pm decision. Sources are given in their native clock once, then in New York time. The first row is the target's anchor; everything else is an input.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Input</th><th>Role</th><th>Measured</th><th>Counts as known</th><th>Age at 5pm</th><th>Feeds</th></tr></thead>
+        <tbody>
+          <tr class="target-row"><td>USD/JPY 5pm close, Monday</td><td class="role t">target anchor</td><td class="mono">5:00pm</td><td class="mono">5:00pm</td><td class="mono">0 h</td><td>The anchor. Also the source of the own-price inputs: returns over 1, 5, 20 days; volatility; distance from averages.</td></tr>
+          <tr class="input-row"><td>Five basket pairs, 5pm closes</td><td class="role i">input · dollar</td><td class="mono">5:00pm</td><td class="mono">5:00pm</td><td class="mono">0 h</td><td>Dollar basket and the yen-relative move.</td></tr>
+          <tr class="input-row"><td>US stock closes (SPY, QQQ, SMH, GLD)</td><td class="role i">input · risk, commodities</td><td class="mono">4:00pm</td><td class="mono">4:05pm</td><td class="mono">1 h</td><td>Equity returns and relatives; gold.</td></tr>
+          <tr class="input-row"><td>VIX settle</td><td class="role i">input · risk</td><td class="mono">4:15pm</td><td class="mono">4:20pm</td><td class="mono">0.7 h</td><td>VIX level and changes.</td></tr>
+          <tr class="input-row"><td>US Treasury 2y and 10y</td><td class="role i">input · rates</td><td class="mono">~3:30pm</td><td class="mono">4:30pm</td><td class="mono">1.5 h</td><td>US leg of the rate gap; US slope change.</td></tr>
+          <tr class="input-row"><td>WTI spot, previous observation</td><td class="role i">input · commodities</td><td class="mono">Friday</td><td class="mono">3:00pm Mon</td><td class="mono">~1 day</td><td>Oil, lagged one observation because the posting time is unverified.</td></tr>
+          <tr class="input-row"><td>BOJ 5pm Tokyo fixing, Monday</td><td class="role i">input · own price</td><td class="mono">3:00am</td><td class="mono">3:05am</td><td class="mono">14 h</td><td>Today's move from the Tokyo reference to the New York close.</td></tr>
+          <tr class="input-row"><td>TOPIX, banks, electronics, Monday</td><td class="role i">input · sectors</td><td class="mono">1:30am</td><td class="mono">1:35am</td><td class="mono">15.5 h</td><td>Bank and electronics relatives; TOPIX return. Licensed, kept private.</td></tr>
+          <tr class="input-row"><td>Japanese 2y and 10y yields, Monday</td><td class="role i">input · rates</td><td class="mono">1:00am</td><td class="mono">1:05am</td><td class="mono">16 h</td><td>Japanese leg of the rate gap; Japanese slope change.</td></tr>
+          <tr class="input-row"><td>CFTC yen positions, last Tuesday</td><td class="role i">input · positioning</td><td class="mono">Tue</td><td class="mono">Fri 3:35pm</td><td class="mono">~3 days</td><td>Net position, its change, its age, its z-score, the short-yen stress state.</td></tr>
+          <tr class="cal-row"><td>Scheduled events inside the window</td><td class="role c">calendar flag</td><td class="mono">calendar</td><td class="mono">in advance</td><td class="mono">0 h</td><td>1 if a Fed or BOJ decision, US CPI or payrolls falls between 5pm today and 5pm tomorrow.</td></tr>
+          <tr class="cal-row"><td>Weekend inside the window</td><td class="role c">calendar flag</td><td class="mono">calendar</td><td class="mono">in advance</td><td class="mono">0 h</td><td>1 on Fridays and the day before a holiday.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:8px">Summer: the three Tokyo rows move one hour later in New York time (fix at 4:05am, indices at 2:35am, yields at 2:05am). The 5pm close is an assumption supported by evidence, not a verified minute; every close-derived input carries it.</p>
+  </section>
+</div>
+
+<script>
+(function () {
+  var W = 1380, LEFT = 300, RIGHT = 150, H0 = -6, H1 = 44;  /* hours from Monday 00:00 ET: Sunday 6pm to Tuesday 8pm */
+  var px = (W - LEFT - RIGHT) / (H1 - H0);
+  function x(h) { return LEFT + (h - H0) * px; }
+  function clampH(h) { return Math.max(H0, Math.min(H1, h)); }
+  function fmt(h) {
+    var hh = ((h % 24) + 24) % 24; var m = Math.round((hh % 1) * 60); var hi = Math.floor(hh);
+    var ap = hi >= 12 ? 'pm' : 'am'; var h12 = hi % 12; if (h12 === 0) h12 = 12;
+    return h12 + (m ? ':' + (m < 10 ? '0' + m : m) : '') + ap;
+  }
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) if (attrs.hasOwnProperty(k)) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+  function draw() {
+    var container = document.getElementById('fig1'); container.innerHTML = '';
+    var lanes = [
+      { group: 'Target', color: '--target', items: [
+        { n: 'USD/JPY close: the anchor', a: 17, b: 17, point: true, target: true } ] },
+      { group: 'Own price', items: [
+        { n: 'Tokyo fix to NY close move', a: 3, b: 17 },
+        { n: '1-day return', a: -7, b: 17 },
+        { n: '5-day return, 20-day volatility', a: -120, b: 17, trunc: true } ] },
+      { group: 'Dollar', items: [
+        { n: 'Five pairs, 5pm closes', a: -120, b: 17, trunc: true } ] },
+      { group: 'US rates', items: [
+        { n: 'Treasury 2y, 10y', a: 8, b: 15.5, known: 16.5 } ] },
+      { group: 'Risk, commodities', items: [
+        { n: 'SPY, QQQ, SMH, GLD', a: 9.5, b: 16, known: 16.08 },
+        { n: 'VIX', a: 9.5, b: 16.25, known: 16.33 },
+        { n: 'WTI, lagged one day', a: -14, b: -9, known: 15 } ] },
+      { group: 'Tokyo session', items: [
+        { n: 'JGB 2y, 10y', a: -5, b: 1, known: 1.08 },
+        { n: 'TOPIX, banks, electronics', a: -5, b: 1.5, known: 1.58 },
+        { n: 'BOJ 5pm fixing', a: 3, b: 3, point: true, known: 3.08 } ] },
+      { group: 'Positioning', items: [
+        { n: 'CFTC yen positions', a: -120, b: -48.42, known: -48.42, left: 'measured last Tuesday, released Friday 3:35pm, carried with its age' } ] },
+      { group: 'Calendar flags', items: [
+        { n: 'Event or weekend in window', a: 17, b: 41, calendar: true } ] }
+    ];
+    var laneH = 24, groupGap = 10, yTop = 168, y = yTop;
+    var rows = [];
+    lanes.forEach(function (g) { rows.push({ header: g.group, color: g.color, y: y }); y += 18; g.items.forEach(function (it) { rows.push({ item: it, y: y }); y += laneH; }); y += groupGap; });
+    var height = y + 30;
+    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + height, role: 'img', 'aria-label': 'A two-day New York clock. The decision diamond at 5pm Monday opens a label window to 5pm Tuesday. Every input lane ends before the diamond.' });
+    svg.style.color = css('--fg');
+
+    /* axis */
+    svg.appendChild(el('text', { x: x(12), y: 24, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: 'currentColor' }, 'Monday'));
+    svg.appendChild(el('text', { x: x(36), y: 24, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: 'currentColor' }, 'Tuesday'));
+    svg.appendChild(el('text', { x: x(-3), y: 24, 'text-anchor': 'middle', 'font-size': 12, fill: css('--muted') }, 'Sunday'));
+    for (var h = -4; h <= 44; h += 2) {
+      var major = (h % 24 === 0);
+      svg.appendChild(el('line', { x1: x(h), x2: x(h), y1: 44, y2: height - 20, stroke: css('--line'), 'stroke-width': major ? 1.5 : 1, 'stroke-dasharray': major ? '' : '2 4' }));
+      if (h % 4 === 0) svg.appendChild(el('text', { x: x(h), y: 40, 'text-anchor': 'middle', 'font-size': 11, fill: css('--muted') }, fmt(h)));
+    }
+    /* label window band behind everything */
+    svg.appendChild(el('rect', { x: x(17), y: 48, width: x(41) - x(17), height: height - 68, fill: css('--target-soft') }));
+
+    /* sessions: three stacked thin bands */
+    var sessions = [
+      { name: 'Tokyo', fill: '--tokyo', spans: [[-5, 1.5], [19, 25.5], [43, 49.5]] },
+      { name: 'London', fill: '--london', spans: [[3, 11.5], [27, 35.5]] },
+      { name: 'New York', fill: '--newyork', spans: [[8, 17], [32, 41]] } ];
+    svg.appendChild(el('text', { x: LEFT - 14, y: 58, 'text-anchor': 'end', 'font-size': 12, fill: 'currentColor' }, 'Markets open'));
+    sessions.forEach(function (s, i) {
+      var yy = 50 + i * 13;
+      svg.appendChild(el('text', { x: LEFT - 14, y: yy + 9, 'text-anchor': 'end', 'font-size': 10, fill: css('--muted') }, i === 0 ? '' : ''));
+      s.spans.forEach(function (sp) { var a = clampH(sp[0]), b = clampH(sp[1]); if (b <= a) return; svg.appendChild(el('rect', { x: x(a), y: yy, width: x(b) - x(a), height: 10, fill: css(s.fill) })); });
+    });
+    svg.appendChild(el('text', { x: x(19) + 5, y: 59, 'font-size': 10, fill: css('--muted') }, 'Tokyo 7pm to 1:30am'));
+    svg.appendChild(el('text', { x: x(3) + 5, y: 72, 'font-size': 10, fill: css('--muted') }, 'London 3am to 11:30am'));
+    svg.appendChild(el('text', { x: x(8) + 5, y: 85, 'font-size': 10, fill: css('--muted') }, 'New York 8am to 5pm'));
+
+    /* label window bar */
+    var bar = 122;
+    svg.appendChild(el('text', { x: LEFT - 14, y: bar + 12, 'text-anchor': 'end', 'font-size': 12, 'font-weight': 600, fill: css('--target') }, 'Label window (target)'));
+    svg.appendChild(el('rect', { x: x(17), y: bar, width: x(41) - x(17), height: 16, rx: 3, fill: css('--target') }));
+    svg.appendChild(el('text', { x: (x(17) + x(41)) / 2, y: bar + 12, 'text-anchor': 'middle', 'font-size': 11, fill: css('--panel'), 'font-weight': 600 }, 'did the price rise by more than the hurdle?'));
+    /* anchor and outcome labels, spaced away from the decision label */
+    svg.appendChild(el('text', { x: x(17) + 14, y: bar - 8, 'text-anchor': 'start', 'font-size': 11, fill: css('--target'), 'font-weight': 600 }, 'anchor: 5pm Monday close'));
+    svg.appendChild(el('text', { x: x(41), y: bar - 8, 'text-anchor': 'end', 'font-size': 11, fill: css('--target'), 'font-weight': 600 }, 'outcome: 5pm Tuesday close'));
+    /* decision: diamond on the bar's left edge, label to the LEFT of the line so nothing collides */
+    var dx = x(17);
+    svg.appendChild(el('line', { x1: dx, x2: dx, y1: 48, y2: height - 20, stroke: css('--target'), 'stroke-width': 1.5, 'stroke-dasharray': '5 3' }));
+    svg.appendChild(el('polygon', { points: dx + ',' + (bar - 1) + ' ' + (dx + 9) + ',' + (bar + 8) + ' ' + dx + ',' + (bar + 17) + ' ' + (dx - 9) + ',' + (bar + 8), fill: css('--target'), stroke: css('--panel'), 'stroke-width': 1.5 }));
+    svg.appendChild(el('text', { x: dx - 14, y: bar + 12, 'text-anchor': 'end', 'font-size': 11, 'font-weight': 600, fill: css('--target') }, 'decide 5pm ▸'));
+
+    /* lanes */
+    rows.forEach(function (r) {
+      if (r.header) {
+        svg.appendChild(el('text', { x: LEFT - 14, y: r.y + 12, 'text-anchor': 'end', 'font-size': 11, 'font-weight': 600, fill: r.color ? css(r.color) : css('--muted'), 'letter-spacing': '0.06em' }, r.header.toUpperCase()));
+        return;
+      }
+      var it = r.item, yy = r.y, mid = yy + 12;
+      var col = it.target ? css('--target') : (it.calendar ? css('--calendar') : css('--input'));
+      svg.appendChild(el('text', { x: LEFT - 14, y: mid + 4, 'text-anchor': 'end', 'font-size': 11.5, fill: it.target ? css('--target') : 'currentColor', 'font-weight': it.target ? 600 : 400 }, it.n));
+      svg.appendChild(el('line', { x1: x(H0), x2: x(H1), y1: mid, y2: mid, stroke: css('--line') }));
+      if (it.calendar) {
+        svg.appendChild(el('rect', { x: x(it.a), y: mid - 6, width: x(it.b) - x(it.a), height: 12, rx: 2, fill: 'none', stroke: css('--calendar'), 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
+        svg.appendChild(el('text', { x: x(it.b) + 8, y: mid + 4, 'font-size': 10.5, fill: css('--calendar') }, 'known in advance'));
+        return;
+      }
+      if (it.left && it.b < H0) {
+        svg.appendChild(el('text', { x: x(H0) + 6, y: mid + 4, 'font-size': 10.5, fill: css('--muted') }, '◂ ' + it.left));
+        return;
+      }
+      var a = clampH(it.a), b = clampH(it.b);
+      if (it.point) {
+        svg.appendChild(el('circle', { cx: x(it.a), cy: mid, r: 5, fill: col, stroke: css('--panel'), 'stroke-width': 1.5 }));
+      } else {
+        svg.appendChild(el('rect', { x: x(a), y: mid - 6, width: Math.max(2, x(b) - x(a)), height: 12, rx: 2, fill: css('--input-soft'), stroke: css('--input'), 'stroke-width': 1 }));
+        if (it.trunc) svg.appendChild(el('text', { x: x(H0) + 6, y: mid + 4, 'font-size': 10.5, fill: css('--muted') }, '◂ earlier sessions'));
+      }
+      if (it.target) {
+        svg.appendChild(el('text', { x: x(17) + 12, y: mid + 4, 'font-size': 10.5, fill: css('--target'), 'font-weight': 600 }, 'the price the label starts from'));
+        return;
+      }
+      var known = (it.known != null) ? it.known : it.b;
+      if (known > it.b) svg.appendChild(el('line', { x1: x(it.b), x2: x(known), y1: mid, y2: mid, stroke: css('--input'), 'stroke-width': 2 }));
+      svg.appendChild(el('circle', { cx: x(known), cy: mid, r: 4, fill: css('--input'), stroke: css('--panel'), 'stroke-width': 1.5 }));
+      /* "known" labels: to the right of the dot, but if the dot is at 5pm put the label just right of the decision line */
+      var lx = x(known) + 9;
+      svg.appendChild(el('text', { x: lx, y: mid + 4, 'font-size': 10.5, fill: css('--input') }, 'known ' + fmt(known) + (known < 0 ? ' Sun' : '')));
+    });
+    container.appendChild(svg);
+  }
+  draw();
+  if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); var on = function () { draw(); }; if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on); }
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
+
+</body></html>

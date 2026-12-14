@@ -1,0 +1,28 @@
+sleeve,symbol,name,subtype,weight,sleeve_weight,exposure_group
+Global Macro,TLT,iShares 20+ Year Treasury Bond ETF,BOND_ETF,0.16,0.40,Long US Treasury duration
+Global Macro,TIP,iShares TIPS Bond ETF,BOND_ETF,0.08,0.40,US real yields and inflation-linked Treasuries
+Global Macro,GLD,SPDR Gold Shares,GOLD_TRUST,0.12,0.40,Gold
+Global Macro,EWJ,iShares MSCI Japan ETF,EQUITY_ETF,0.10,0.40,Japan equities
+Global Macro,EWG,iShares MSCI Germany ETF,EQUITY_ETF,0.07,0.40,Germany equities
+Global Macro,EWU,iShares MSCI United Kingdom ETF,EQUITY_ETF,0.06,0.40,UK equities
+Global Macro,EWC,iShares MSCI Canada ETF,EQUITY_ETF,0.06,0.40,Canada equities
+Global Macro,EWA,iShares MSCI Australia ETF,EQUITY_ETF,0.06,0.40,Australia equities
+Global Macro,EEM,iShares MSCI Emerging Markets ETF,EQUITY_ETF,0.09,0.40,Emerging market equities
+Global Macro,EWW,iShares MSCI Mexico ETF,EQUITY_ETF,0.04,0.40,Mexico equity tilt
+Global Macro,IGOV,iShares International Treasury Bond ETF,BOND_ETF,0.11,0.40,Developed ex-US local-currency sovereign bonds
+Global Macro,EMB,iShares J.P. Morgan USD Emerging Markets Bond ETF,BOND_ETF,0.05,0.40,USD emerging market sovereign credit
+US Equities,MSFT,Microsoft Corporation,COMMON_STOCK,0.17,0.35,Software
+US Equities,JPM,JPMorgan Chase & Co.,COMMON_STOCK,0.15,0.35,Banking
+US Equities,AMZN,Amazon.com Inc.,COMMON_STOCK,0.14,0.35,Consumer discretionary
+US Equities,XOM,Exxon Mobil Corporation,COMMON_STOCK,0.12,0.35,Energy
+US Equities,UNH,UnitedHealth Group Incorporated,COMMON_STOCK,0.11,0.35,Health care
+US Equities,CAT,Caterpillar Inc.,COMMON_STOCK,0.11,0.35,Industrials
+US Equities,PG,The Procter & Gamble Company,COMMON_STOCK,0.10,0.35,Consumer staples
+US Equities,NEE,NextEra Energy Inc.,COMMON_STOCK,0.10,0.35,Utilities
+US Fixed Income,LQD,iShares iBoxx $ Investment Grade Corporate Bond ETF,BOND_ETF,0.25,0.25,USD investment grade corporate credit
+US Fixed Income,VCIT,Vanguard Intermediate-Term Corporate Bond ETF,BOND_ETF,0.20,0.25,Intermediate corporate duration
+US Fixed Income,VCSH,Vanguard Short-Term Corporate Bond ETF,BOND_ETF,0.15,0.25,Short corporate duration
+US Fixed Income,HYG,iShares iBoxx $ High Yield Corporate Bond ETF,BOND_ETF,0.10,0.25,USD high yield corporate credit
+US Fixed Income,FLOT,iShares Floating Rate Bond ETF,BOND_ETF,0.10,0.25,USD investment grade floating rate notes
+US Fixed Income,IEF,iShares 7-10 Year Treasury Bond ETF,BOND_ETF,0.10,0.25,Intermediate US Treasuries
+US Fixed Income,MUB,iShares National Muni Bond ETF,BOND_ETF,0.10,0.25,US municipal credit

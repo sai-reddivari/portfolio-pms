@@ -13,9 +13,30 @@ Start at [__main__.py](__main__.py) to see how the local service starts. To foll
 | Where do SAIX orders and simulated fills come from? | [strategies/saix.py](strategies/saix.py) sizes orders and runs the daily replay under the selected policy. |
 | Where do the web pages, JSON responses and ZIP come from? | [web/views.py](web/views.py) renders HTML, [web/routes.py](web/routes.py) serves requests, and [web/export.py](web/export.py) writes the offline bundle. |
 | Where is database setup? | [storage/postgres.py](storage/postgres.py) prepares PostgreSQL and [storage/migrations.py](storage/migrations.py) applies schema definitions. The SQLite workshop database remains at `workstation/etf_workshop.sqlite`. |
-| Where are the hands-on exercises? | [notebooks/](notebooks/) contains the security master, pricing, benchmark and portfolio notebooks. |
+| Where are the hands-on exercises? | The [portfolio notebook](portfolios.ipynb) contains the portfolio exercise. |
 
-Retail is a booked PostgreSQL portfolio. Both SAIX policies run as simulations. The proposed first SAIX ledger import is the full-replication run. The cash-first run provides a separate comparison.
+Retail is a booked PostgreSQL portfolio. SAIX publishes its full-replication replay to the book. The cash-first replay remains available for comparison. Later workshop design notes below describe the original replay assumptions. See the [workstation README](../README.md) for the current reporting and booking workflow.
+
+## USD/JPY research pricing configuration
+
+The SQLite security master contains the study's FX pairs, listed funds and reference indices. Open the
+`research_price_defaults` view to see one research close per instrument. The
+`instrument_price_series` table lists all configured fields, secondary observations, units, source
+calendar, research timing assumptions and vintage notes. For example, USD/JPY has an FMP daily close,
+a FRED reference rate and a Bank of Japan Tokyo midpoint under the same instrument ID.
+The FMP fund series use the study's dividend-adjusted endpoint. Portfolio accounting continues to
+use its existing valuation marks. Dated observations and actual receipt times belong in history.
+
+The seed database includes these definitions. To reapply them from the research inventory:
+
+```sh
+python3 -m workstation.market_data.research_pricing path/to/usdjpyInputs.csv
+```
+
+The importer uses the field-level series IDs and validates the provider and text vendor IDs. It
+preserves adjusted-field fallbacks and recognizes the zero-padded J-Quants codes. Conflicting
+existing definitions require review. Economic releases, rate series, positioning and calendars
+stay in the source inventory for separate handling.
 
 ## Benchmark and pricing
 
@@ -107,3 +128,57 @@ Export the booked retail view as a standalone HTML file or verify the two workst
 ```
 
 The acceptance check uses the initial demo dates, a temporary copy of the instrument catalog and a rolled-back PostgreSQL transaction. It exercises an interrupted price load and a repeated import. The standalone HTML opens without a server. Starting the local application requires the workshop seed, PostgreSQL binaries and Python environment described above.
+
+## Review the SQLite data before migration
+
+Open `workstation/etf_workshop.sqlite` in a SQLite viewer. The `price_coverage` view has one
+row per instrument. Its local counts and dates describe the portable seed; private coverage
+describes the refreshed vendor store.
+Research field counts describe configured vendor fields. A blank research default is expected for
+SAIX stocks, which use benchmark closes. The Kalshi status points to the PostgreSQL bar store.
+Two providers quoting the same security on one date count as two observations and one session.
+First and last dates alone cannot establish that every session in between is present.
+
+| Follow this instrument | Open these tables or views | What to check |
+| --- | --- | --- |
+| ABNB | `security_master_directory` → `price_coverage` → `closing_prices` → `benchmark_weights` | Use instrument ID 1 for the price rows and ticker ABNB for the weight. At inception, 20 reference shares × $160.65 = $3,213, or about 12.00% of the basket. |
+| USD/JPY | `price_coverage` → `instrument_price_series` | Filter on instrument ID 11. Compare FMP's default close with the BOJ Tokyo midpoint and FRED reference rate. Read the field, units and availability rule for each. |
+| Kalshi contracts | `price_coverage` → PostgreSQL `paper_market.latest_daily_bars` | Match IDs 12 and 13 to the same market tickers in `paper_market.instrument`. SQLite close counts exclude those bars. |
+
+To inspect coverage in a SQL editor:
+
+```sql
+SELECT symbol, coverage_status, sqlite_sessions, sqlite_first_session, sqlite_last_session,
+       research_default_series
+FROM price_coverage
+ORDER BY instrument_id;
+```
+
+## View and refresh daily price data
+
+Open `.local-runtime/market-data/daily_price_data.sqlite` and select `daily_price_data`.
+Filter by symbol and date. `AS_TRADED` open is the simulated execution price; `AS_TRADED` close
+is the end-of-day mark for listed securities. Research returns use `ADJUSTED` equity/fund bars.
+FX pairs use `FX_SPOT`; published indices use `PRICE_INDEX`. Unavailable vendor fields are null.
+`daily_price_returns` derives open-to-close and close-to-prior-close returns within each source
+and basis. Raw close returns across an ex-dividend date or split require the corporate-action
+ledger to interpret portfolio P&L.
+
+A row represents the latest completed-session observation for one instrument, source and price
+basis. It records the endpoint and retrieval time. The FMP loader maps both adjusted and unadjusted
+endpoint-specific field aliases into OHLC. For J-Quants it maps O/H/L/C; FRED supplies a level
+only. Prices cover the research inputs from October 22, 2020 and the paper books from September 30,
+2026, subject to source coverage. The full store is local and Git-ignored.
+
+From the repository root, set the end dates to completed native sessions:
+
+```sh
+python3 -m workstation.market_data.daily_prices --through-us 2026-12-09 --through-japan 2026-12-10
+```
+
+Supply one or more symbol arguments to refresh just those instruments. The loader updates verified
+overlapping observations in place and publishes `daily_price_coverage` metadata to the portable
+workshop catalog. Open that table for coverage by instrument and basis, or `price_coverage` for
+one row per instrument. The catalog's own `daily_price_data` contains the existing portable SAIX
+seed dates. `closing_prices` is a compatibility view for existing workshop readers. Research-only
+captures live separately under `workstation/research/.local-runtime/`.

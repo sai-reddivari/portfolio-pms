@@ -9,6 +9,24 @@ __pycache__/
 .DS_Store
 .local-runtime/
 output/
+/paper-portfolio-demo.zip
 *.sqlite-wal
 *.sqlite-shm
 *.sqlite-journal
+
+# Private worked example contains licensed daily sector observations.
+/workstation/research/usdjpy_machinelearning_research/USD_JPY Feature Manifest.html
+
+# Raw vendor captures retained locally to reproduce the SAIX factor research.
+/workstation/research/SAIX_Benchmark_StandardFrenchFactor/local/saix-factor-inputs/
+
+# Original research handoffs and private working notes. Published reports use the derived files.
+/workstation/research/SAIX_Benchmark_StandardFrenchFactor/PortfolioPMS_handoff_prompt.txt
+/workstation/research/SAIX_Benchmark_StandardFrenchFactor/handoffprompt.txt
+/workstation/research/SAIX_Benchmark_StandardFrenchFactor/START_HERE.md
+/workstation/research/usdjpy_machinelearning_research/usdjpy_trading_proposal.md
+
+# Raw return series for rerunning the upstream research. Keep source manifests and derived fits.
+/workstation/research/SAIX_Benchmark_StandardFrenchFactor/saix/factors/ff5_factors_daily_crsp_*.zip
+/workstation/research/SAIX_Benchmark_StandardFrenchFactor/saix/factors/momentum_factor_daily_crsp_*.zip
+/workstation/research/SAIX_Benchmark_StandardFrenchFactor/saix/factors/proxy/US_factors_vw_daily_*.csv

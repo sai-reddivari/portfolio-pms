@@ -1,0 +1,16 @@
+{
+  "ff5": {
+    "file": "ff5_factors_daily_crsp_202610.zip",
+    "sha256": "29ab4cd571e8bf181e2ec4146223f086bd335a74c42890bfdef51b966fa7e69e",
+    "source_url": "https://mba.tuck.dartmouth.edu/pages/Faculty/ken.french/ftp/F-F_Research_Data_5_Factors_2x3_daily_CSV.zip",
+    "pulled_at_utc": "2026-12-10T05:37:13.659758Z",
+    "retrieval_evidence": "Local Chrome download creation time and macOS origin URL metadata."
+  },
+  "momentum": {
+    "file": "momentum_factor_daily_crsp_202610.zip",
+    "sha256": "f85df2c620ed02244006c06f6f69d04f745265a2dcc6464ff840faf30e017b41",
+    "source_url": "https://mba.tuck.dartmouth.edu/pages/Faculty/ken.french/ftp/F-F_Momentum_Factor_daily_CSV.zip",
+    "pulled_at_utc": "2026-12-10T05:37:15.320361Z",
+    "retrieval_evidence": "Local Chrome download creation time and macOS origin URL metadata."
+  }
+}

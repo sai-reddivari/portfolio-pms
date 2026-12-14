@@ -1,0 +1,12 @@
+{
+  "file": "US_factors_vw_daily_2026-12-04.csv",
+  "repository": "xang1234/factors",
+  "ref": "daily-2026-12-04",
+  "git_blob": "c87ac3ef1705f079c88e02f5a074aad9da6dc36d",
+  "sha256": "3aaa2d6cb10037ccf87643eebd063568d305f88c0631c09504c499f5a3d8f3b2",
+  "source_url": "https://github.com/xang1234/factors/blob/daily-2026-12-04/output/US/US_factors_vw_daily.csv",
+  "retrieved_at_utc": "2026-12-10T07:19:53.056Z",
+  "backfill_built_on": "2026-12-01",
+  "backfill_through": "2026-11-27",
+  "rf_carried_forward_after": "2026-09-30"
+}

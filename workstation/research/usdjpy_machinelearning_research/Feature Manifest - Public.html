@@ -1,0 +1,343 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>USD/JPY Feature Manifest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+  /* Layout: one real decision day runs through the page; each feature family is a story card followed by its feature table with that day's value. */
+  :root {
+    --bg: #f6f4ee; --panel: #ffffff; --fg: #1b2230; --muted: #5d6675; --line: #d7d3c8;
+    --accent: #0f7b6c; --accent-soft: rgba(15,123,108,0.14);
+    --warn: #a85f14; --warn-soft: rgba(214,126,39,0.16);
+    --danger: #b3261e; --danger-soft: rgba(179,38,30,0.14);
+    --neg: #b3261e; --pos: #0f7b6c;
+    --font-body: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141a22; --panel: #1c242e; --fg: #e8e6df; --muted: #a2aab6; --line: #313b47;
+      --accent: #45b89f; --accent-soft: rgba(69,184,159,0.20);
+      --warn: #e9a35a; --warn-soft: rgba(230,150,70,0.22);
+      --danger: #e5675e; --danger-soft: rgba(229,103,94,0.22);
+      --neg: #e5675e; --pos: #45b89f;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141a22; --panel: #1c242e; --fg: #e8e6df; --muted: #a2aab6; --line: #313b47;
+    --accent: #45b89f; --accent-soft: rgba(69,184,159,0.20);
+    --warn: #e9a35a; --warn-soft: rgba(230,150,70,0.22);
+    --danger: #e5675e; --danger-soft: rgba(229,103,94,0.22);
+    --neg: #e5675e; --pos: #45b89f;
+    color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-body); line-height: 1.5; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 60px; display: grid; gap: 30px; }
+  .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  h1 { font-size: clamp(26px, 3.4vw, 38px); margin: 0 0 8px; letter-spacing: -0.01em; text-wrap: balance; }
+  header p { max-width: 70ch; margin: 0; color: var(--muted); font-size: 16px; }
+  .day { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+  .day > div { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; }
+  .day h2 { margin: 0 0 6px; font-size: 18px; }
+  .day p { margin: 0 0 6px; font-size: 14px; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; }
+  .kv dt { font-family: var(--font-mono); color: var(--muted); font-size: 12px; padding-top: 2px; }
+  .kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; font-family: var(--font-mono); font-size: 12px; padding: 2px 8px; border-radius: 4px; background: var(--danger-soft); color: var(--danger); }
+  .pill.ok { background: var(--accent-soft); color: var(--accent); }
+  section.family { display: grid; gap: 12px; }
+  .family-head { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .family-head > div { min-width: 0; }
+  .family-head h2 { margin: 0 0 4px; font-size: 20px; }
+  .family-head .count { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+  .story { background: var(--panel); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 14px; }
+  .story p { margin: 0 0 6px; }
+  .story p:last-child { margin: 0; }
+  .story b { font-weight: 600; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 760px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  th { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--bg); }
+  td.name { font-weight: 600; white-space: nowrap; }
+  td.how { color: var(--muted); font-size: 13px; max-width: 30ch; }
+  td.val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.val.neg { color: var(--neg); } td.val.pos { color: var(--pos); }
+  td.read { max-width: 42ch; }
+  .deferred td { color: var(--muted); }
+  .deferred td.name::after { content: " deferred"; font-family: var(--font-mono); font-size: 11px; color: var(--warn); margin-left: 6px; }
+  .note { font-size: 13px; color: var(--muted); max-width: 80ch; }
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .summary div { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; min-width: 0; }
+  .summary .n { font-family: var(--font-mono); font-size: 22px; font-weight: 600; }
+  .summary .l { font-size: 12px; color: var(--muted); }
+  @media (max-width: 760px) { .day, .family-head { grid-template-columns: 1fr; } .summary { grid-template-columns: 1fr 1fr; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">USD/JPY · 5pm New York decision · 39 candidate features</div>
+    <h1>The feature manifest, with one real day worked through</h1>
+    <p>Every feature below is computed from the aligned 5pm tables for one actual decision day, so you can see what the model would have seen. Nothing has been selected or fitted. The values are what the model's row looked like, not evidence that any feature works.</p>
+  </header>
+
+  <div class="day">
+    <div>
+      <h2>The sample day: Tuesday 30 July 2024, 5pm ET</h2>
+      <p>Chosen because the next 24 hours were eventful. The label window ran from 5pm Tuesday to 5pm Wednesday and contained two scheduled decisions: the Bank of Japan raised its policy rate to 0.25% (announced 11:30pm ET Tuesday, Tokyo midday) and the Federal Reserve met at 2pm ET Wednesday. The yen had already been strengthening for three weeks after Japan's July 11–12 intervention.</p>
+      <p>Everything in the tables was known by 5pm Tuesday. The outcomes of the BOJ decision and the Fed meeting were not. The scheduled-event flag tells the model that two decisions fall inside the window; it does not tell it what they will say.</p>
+    </div>
+    <div>
+      <h2>The label for that day</h2>
+      <dl class="kv">
+        <dt>anchor</dt><dd>Tuesday 5pm close</dd>
+        <dt>outcome</dt><dd>Wednesday 5pm close</dd>
+        <dt>forward return</dt><dd>−1.83%</dd>
+        <dt>hurdle</dt><dd>+0.317% (half of 20-day volatility)</dd>
+        <dt>label y</dt><dd><span class="pill">0 · did not rise by more than the hurdle</span></dd>
+      </dl>
+      <p style="margin-top:10px" class="note">The yen jumped on the BOJ hike. A model forecasting a "meaningful rise" in USD/JPY would need to have said no here.</p>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div><div class="n">39</div><div class="l">candidate features, 35 public + 4 licensed</div></div>
+    <div><div class="n">8</div><div class="l">economic families + interactions</div></div>
+    <div><div class="n">3</div><div class="l">pre-registered interactions</div></div>
+    <div><div class="n">1</div><div class="l">ablation run separately, not as a column</div></div>
+  </div>
+
+  <!-- 1. Own price -->
+  <section class="family">
+    <div class="family-head">
+      <div>
+        <div class="eyebrow">Family 1 · 10 features</div>
+        <h2>The currency's own state</h2>
+        <p class="note">The baseline. Every other family must add something beyond this.</p>
+      </div>
+      <div class="story">
+        <p><b>Story.</b> Where the price has been, how jumpy it is, and whether today's New York session moved it. Momentum and mean-reversion are both plausible at one day; volatility shapes the hurdle itself.</p>
+        <p><b>Expect.</b> Weak directional signal. The volatility terms mostly explain when the hurdle is easy or hard to clear.</p>
+        <p><b>Falsified if</b> no feature family beats this one. That would be the "no signal" outcome, which is acceptable.</p>
+      </div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Feature</th><th>Computed as</th><th>30 Jul 2024</th><th>Reading that day</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Return, 1 day</td><td class="how">log(close today ÷ close yesterday)</td><td class="val neg">−0.82%</td><td class="read">Yen strengthened on the day.</td></tr>
+        <tr><td class="name">Return, 5 days</td><td class="how">log(close ÷ close 5 FX days ago)</td><td class="val neg">−1.83%</td><td class="read">A week of yen strength.</td></tr>
+        <tr><td class="name">Return, 20 days</td><td class="how">log(close ÷ close 20 FX days ago)</td><td class="val neg">−5.52%</td><td class="read">Three weeks since the July intervention: a big move for a major pair.</td></tr>
+        <tr><td class="name">Size of yesterday's move</td><td class="how">absolute value of the 1-day return</td><td class="val">0.82%</td><td class="read">The cleanest "volatility is rising" detector. It predicts the label partly for a mechanical reason: the hurdle lags true volatility. Say so in the report.</td></tr>
+        <tr><td class="name">Volatility, 20 days</td><td class="how">std. dev. of the last 20 daily simple returns, the same definition as the hurdle</td><td class="val">0.634% / day</td><td class="read">About 10% annualised; elevated for USD/JPY. The hurdle is exactly half of this.</td></tr>
+        <tr><td class="name">Volatility ratio 5 ÷ 20</td><td class="how">5-day vol divided by 20-day vol</td><td class="val">0.89</td><td class="read">Recent days slightly calmer than the month.</td></tr>
+        <tr><td class="name">Distance from 20-day average</td><td class="how">close ÷ mean of last 20 closes − 1</td><td class="val neg">−3.08%</td><td class="read">Short-term stretch: price well under its own month.</td></tr>
+        <tr><td class="name">Distance from 60-day average</td><td class="how">close ÷ mean of last 60 closes − 1</td><td class="val neg">−2.99%</td><td class="read">Medium-term stretch, about the same.</td></tr>
+        <tr><td class="name">New York-session move</td><td class="how">5pm close ÷ 3am BOJ fix − 1 (fix 154.90)</td><td class="val neg">−1.39%</td><td class="read">The yen rallied hard through London and New York today, ahead of the BOJ. A feature the old design could not have.</td></tr>
+        <tr><td class="name">Friday-to-Monday flag</td><td class="how">1 if the label window spans a weekend</td><td class="val">0</td><td class="read">Tuesday. Weekend windows carry unseen news; flagged as noise.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 2. Relative rates -->
+  <section class="family">
+    <div class="family-head">
+      <div>
+        <div class="eyebrow">Family 2 · 5 features</div>
+        <h2>Relative interest rates</h2>
+        <p class="note">US 2-year Treasury versus Japanese 2-year government bond, both from the same day.</p>
+      </div>
+      <div class="story">
+        <p><b>Story.</b> The reward for holding dollars instead of yen is the rate gap. The level barely moves day to day and is worth about 2 basis points a day against 50 of volatility, so the level is context. Changes in the gap are the candidate signal: a repricing of expected policy that the yen may react to with a lag.</p>
+        <p><b>Expect.</b> Gap widening mildly supports USD/JPY up. The Japanese leg only carries information from 2023, when yields stopped being pinned.</p>
+        <p><b>Falsified if</b> a model with the US yield alone does as well as one with the gap. That ablation is a separate run: swap the three gap columns for their US-only versions and rerun the whole chain. A US-only column inside the pool would be 0.97 correlated with the gap change and get merged by the duplicate filter anyway.</p>
+      </div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Feature</th><th>Computed as</th><th>30 Jul 2024</th><th>Reading that day</th></tr></thead>
+      <tbody>
+        <tr><td class="name">2-year gap, level</td><td class="how">US 2y (4.350%) − Japan 2y (0.374%)</td><td class="val">3.976 pts</td><td class="read">Carry still very wide. Context, not a daily signal.</td></tr>
+        <tr><td class="name">Gap change, 1 day</td><td class="how">gap today − gap yesterday</td><td class="val pos">+0.010</td><td class="read">Flat.</td></tr>
+        <tr><td class="name">Gap change, 5 days</td><td class="how">gap today − gap 5 days ago</td><td class="val neg">−0.062</td><td class="read">Narrowing: markets pricing BOJ tightening and Fed easing into the meetings.</td></tr>
+        <tr><td class="name">US curve slope change, 5 days</td><td class="how">(US 10y − 2y) today − 5 days ago; slope is −0.20</td><td class="val neg">−0.050</td><td class="read">Inverted curve, flattening further: easing expectations.</td></tr>
+        <tr><td class="name">Japan curve slope change, 5 days</td><td class="how">(JGB 10y − 2y) today − 5 days ago; slope is 0.638</td><td class="val neg">−0.073</td><td class="read">Japan's curve flattening as the 2-year rises into the BOJ.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 3. Japanese sectors -->
+  <section class="family">
+    <div class="family-head">
+      <div>
+        <div class="eyebrow">Family 3 · 4 features</div>
+        <h2>Japanese equity sectors</h2>
+        <p class="note">J-Quants supplies the licensed indices. The table lists the four feature definitions. Their daily observations are private.</p>
+      </div>
+      <div class="story">
+        <p><b>Story.</b> Banks outperform the broad market when investors expect domestic rates to rise. That makes banks-minus-TOPIX a daily, same-session proxy for Bank of Japan expectations, which we otherwise cannot observe because Japan has no usable rate futures history. Electronics-minus-TOPIX tracks the exporters, whose earnings rise when the yen weakens.</p>
+        <p><b>Expect.</b> Bank strength mildly yen-positive (USD/JPY down). Exporter strength is mostly a same-day reflection of yen weakness, so it is a check, not a predictor.</p>
+        <p><b>Falsified if</b> banks-minus-TOPIX adds nothing beyond the Japanese 2-year change, or its sign flips between the pinned-rates years and the normalisation years.</p>
+      </div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Feature</th><th>Computed as</th><th>30 Jul 2024</th><th>Reading that day</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Banks minus TOPIX, 5 days</td><td class="how">5-day log return of banks − 5-day log return of TOPIX</td><td class="val">Private</td><td class="read">Licensed observation withheld.</td></tr>
+        <tr><td class="name">Banks minus TOPIX, 20 days</td><td class="how">same over 20 Tokyo sessions</td><td class="val">Private</td><td class="read">Licensed observation withheld.</td></tr>
+        <tr><td class="name">Electronics minus TOPIX, 5 days</td><td class="how">5-day log return of electronics − TOPIX</td><td class="val">Private</td><td class="read">Licensed observation withheld.</td></tr>
+        <tr><td class="name">TOPIX, 5 days</td><td class="how">5-day log return of the broad index</td><td class="val">Private</td><td class="read">Licensed observation withheld.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 4. Risk and equities -->
+  <section class="family">
+    <div class="family-head">
+      <div>
+        <div class="eyebrow">Family 4 · 8 features</div>
+        <h2>Global risk appetite and US equities</h2>
+        <p class="note">Known one hour before the decision.</p>
+      </div>
+      <div class="story">
+        <p><b>Story.</b> Yen-funded positions get cut when risk appetite falls, so equity weakness and rising VIX tend to come with yen strength. The relatives separate "everything is falling" from "the speculative or AI end is falling", which could matter for who is deleveraging.</p>
+        <p><b>Expect.</b> Rising VIX and falling equities: USD/JPY down. Mostly same-day, so the next-day content is uncertain.</p>
+        <p><b>Falsified if</b> none of these improves on the own-price baseline on the validation quarters.</p>
+      </div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Feature</th><th>Computed as</th><th>30 Jul 2024</th><th>Reading that day</th></tr></thead>
+      <tbody>
+        <tr><td class="name">VIX level</td><td class="how">Cboe VIX close, 4:15pm</td><td class="val">17.69</td><td class="read">Moderately elevated.</td></tr>
+        <tr><td class="name">VIX change, 1 day</td><td class="how">VIX today − yesterday</td><td class="val pos">+1.09</td><td class="read">Nerves rising into the two central-bank meetings.</td></tr>
+        <tr><td class="name">VIX change, 5 days</td><td class="how">VIX today − 5 days ago</td><td class="val pos">+2.97</td><td class="read">A stress episode building over the week, not a one-day blip.</td></tr>
+        <tr><td class="name">SPY return, 1 day</td><td class="how">log return of SPY close</td><td class="val neg">−0.51%</td><td class="read">Mild risk-off.</td></tr>
+        <tr><td class="name">SPY return, 5 days</td><td class="how">5-day log return</td><td class="val neg">−2.15%</td><td class="read">A down week for US stocks.</td></tr>
+        <tr><td class="name">QQQ minus SPY, 5 days</td><td class="how">tech-heavy index minus broad index</td><td class="val neg">−2.77%</td><td class="read">Tech leading the decline.</td></tr>
+        <tr><td class="name">QQQ minus SPY, 20 days</td><td class="how">same over 20 sessions</td><td class="val neg">−4.95%</td><td class="read">A month-long rotation out of tech: the slower version of the same story.</td></tr>
+        <tr><td class="name">SMH minus QQQ, 5 days</td><td class="how">semiconductors minus tech</td><td class="val neg">−5.57%</td><td class="read">The AI trade being unwound sharply that week. The yen was strengthening at the same time, the carry-unwind pattern.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 5. Dollar and commodities -->
+  <section class="family">
+    <div class="family-head">
+      <div>
+        <div class="eyebrow">Family 5 · 2 features · includes 1 interaction</div>
+        <h2>Broad dollar and the yen-specific move</h2>
+        <p class="note">Dollar basket from the same vendor's 5pm New York closes for EUR, GBP, CAD, CHF and AUD, equal-weighted, excluding the yen. Same clock and same source as the yen series. The earlier noon-rate version tracked this one with a rank correlation of 0.96.</p>
+      </div>
+      <div class="story">
+        <p><b>Story.</b> USD/JPY can rise because the dollar is strong everywhere or because something is happening to the yen. Subtracting the basket isolates the yen-specific part. Extreme yen-specific moves are where intervention risk and position squeezes live.</p>
+        <p><b>Expect.</b> A large yen-specific move may partly reverse the next day.</p>
+        <p><b>Falsified if</b> yen-specific extremes show no tendency to reverse, or if the basket adds nothing over the raw USD/JPY return.</p>
+      </div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Feature</th><th>Computed as</th><th>30 Jul 2024</th><th>Reading that day</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Dollar basket, 5 days</td><td class="how">mean 5-day log change of USD against the five currencies at 5pm, USD-strength sign</td><td class="val pos">+0.32%</td><td class="read">The dollar was slightly stronger against everyone else.</td></tr>
+        <tr><td class="name">Yen-specific move, 5 days</td><td class="how">USD/JPY 5-day return (−1.83%) − basket (+0.32%)</td><td class="val neg">−2.14%</td><td class="read">Pre-registered interaction. The yen outperformed every other currency by 2.1% in a week: a yen story, not a dollar story.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 5b. Commodities -->
+  <section class="family">
+    <div class="family-head">
+      <div>
+        <div class="eyebrow">Family 6 · 2 features</div>
+        <h2>Commodities</h2>
+        <p class="note">Oil is lagged one business day because the posting time of the spot series is unverified. Gold is an ETF close at 4pm and is used same-day.</p>
+      </div>
+      <div class="story">
+        <p><b>Story.</b> Japan imports nearly all its energy, so dearer oil worsens its trade balance and weighs on the yen. Gold is a check on whether a dollar move is a monetary story: if gold and the yen rise together against the dollar, the driver is dollar weakness, not yen strength.</p>
+        <p><b>Expect.</b> Oil up is mildly yen-negative. Gold is context.</p>
+        <p><b>Falsified if</b> neither adds anything beyond the dollar basket.</p>
+      </div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Feature</th><th>Computed as</th><th>30 Jul 2024</th><th>Reading that day</th></tr></thead>
+      <tbody>
+        <tr><td class="name">WTI oil, 5 days, lagged</td><td class="how">5-day log return of WTI spot as of the previous business day</td><td class="val neg">−5.02%</td><td class="read">Oil falling sharply that week, mildly yen-supportive. The value is the 29 July reading.</td></tr>
+        <tr><td class="name">Gold, 5 days</td><td class="how">5-day log return of GLD</td><td class="val">−0.03%</td><td class="read">Flat. No monetary-alternative rotation that week.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 6. Positioning -->
+  <section class="family">
+    <div class="family-head">
+      <div>
+        <div class="eyebrow">Family 7 · 6 features · includes 1 interaction</div>
+        <h2>Positioning and fragility</h2>
+        <p class="note">CFTC leveraged-fund yen futures, Tuesday positions released Friday. Sign convention: positive means net long yen.</p>
+      </div>
+      <div class="story">
+        <p><b>Story.</b> A crowded position makes the market fragile: a modest surprise forces many traders to exit at once. In July 2024 leveraged funds held record short-yen positions, which is why the unwind was so violent. Positioning is slow-moving and weekly, so it changes the shape of tomorrow's distribution more than its direction.</p>
+        <p><b>Expect.</b> Crowded shorts plus rising volatility lower the chance of a meaningful USD/JPY rise. Only about three such episodes exist in our window, so this is interpretation more than statistics.</p>
+        <p><b>Falsified if</b> the fragility state shows no difference in the frequency of large down moves.</p>
+      </div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Feature</th><th>Computed as</th><th>30 Jul 2024</th><th>Reading that day</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Net yen position ÷ open interest</td><td class="how">(37,264 long − 95,860 short) ÷ 307,183 OI</td><td class="val neg">−0.191</td><td class="read">Still net short yen, but down from about −0.32 at the early-July peak.</td></tr>
+        <tr><td class="name">4-week change</td><td class="how">net position now − four reports ago</td><td class="val pos">+0.132</td><td class="read">Shorts being covered fast after the intervention. The unwind had begun.</td></tr>
+        <tr><td class="name">Age of the report</td><td class="how">days since the Tuesday 23 July positions were released on Friday 26 July</td><td class="val">4 days</td><td class="read">Tells the model how stale the positioning number is.</td></tr>
+        <tr><td class="name">Positioning z-score</td><td class="how">(net position − 1-year mean) ÷ 1-year std. dev.</td><td class="val pos">+0.48</td><td class="read">How extreme positioning is against its own past year. Less short than the year's average, because the record shorts of early July were already being cut.</td></tr>
+        <tr><td class="name">Volatility z-score</td><td class="how">(20-day vol − 1-year mean) ÷ 1-year std. dev.</td><td class="val pos">+0.77</td><td class="read">Volatility well above its typical level for the year.</td></tr>
+        <tr><td class="name">Fragility state</td><td class="how">positioning z-score × volatility z-score</td><td class="val pos">+0.37</td><td class="read">Pre-registered interaction. Volatility elevated, positioning only moderately extreme, so fragility reads as moderate. Its two parts are features too, so the kill test "adds nothing beyond its parts" can be run.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 7. Calendar -->
+  <section class="family">
+    <div class="family-head">
+      <div>
+        <div class="eyebrow">Family 8 · 1 feature</div>
+        <h2>Scheduled events</h2>
+        <p class="note">One flag from public calendars: Fed decisions, BOJ decisions, US CPI and US payrolls. Day-of-week was dropped: as an integer it tells a linear model that Wednesday is "more" than Tuesday, and the Friday-to-Monday flag already carries the useful part.</p>
+      </div>
+      <div class="story">
+        <p><b>Story.</b> A scheduled decision inside the label window resolves uncertainty. It makes a bigger move likely, in either direction. Because the hurdle is set from the past 20 days, a bigger move also makes clearing the hurdle more likely.</p>
+        <p><b>Expect.</b> No directional signal. The flag speaks to volatility, and the report's discussion of noise needs it.</p>
+        <p><b>Falsified if</b> flagged days show no larger absolute moves than unflagged days.</p>
+      </div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Feature</th><th>Computed as</th><th>30 Jul 2024</th><th>Reading that day</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Scheduled event in window</td><td class="how">1 if an FOMC decision, a BOJ decision, US CPI or US payrolls falls between this 5pm and the next 5pm</td><td class="val">1</td><td class="read">Two of the four: the BOJ at Tokyo midday Wednesday and the Fed at 2pm ET Wednesday. Payrolls came Friday, outside the window.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 8. Interactions -->
+  <section class="family">
+    <div class="family-head">
+      <div>
+        <div class="eyebrow">Pre-registered interactions · 3</div>
+        <h2>Interactions declared before any fitting</h2>
+        <p class="note">Two live inside their families above; the third is new. Trees can find interactions on their own, so these are the few we commit to in advance.</p>
+      </div>
+      <div class="story">
+        <p><b>Why pre-register.</b> If we let the model search over every pairing, something will look significant by chance. Naming three in advance, with the mechanism and the kill test, keeps that honest.</p>
+      </div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Interaction</th><th>Computed as</th><th>30 Jul 2024</th><th>Mechanism and kill test</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Fragility state</td><td class="how">positioning z × volatility z</td><td class="val pos">+0.37</td><td class="read">Crowded position meets rising volatility: forced exits. Killed if no difference in the down tail, or if it adds nothing beyond its two z-score parts.</td></tr>
+        <tr><td class="name">Yen-specific move</td><td class="how">USD/JPY 5-day return − dollar basket 5-day change</td><td class="val neg">−2.28%</td><td class="read">Isolates yen-only moves, where intervention and squeezes live. Killed if extremes do not reverse.</td></tr>
+        <tr><td class="name">Gap change × VIX change</td><td class="how">z-score of the 5-day gap change (−0.37) × z-score of the 5-day VIX change (+1.76), both over the trailing year</td><td class="val neg">−0.66</td><td class="read">Orderly repricing versus forced unwind: a narrowing gap is gentle when volatility is calm and violent when it is rising. Both sides standardised so neither dominates by scale. Killed if the product adds nothing beyond its two parts.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">How to read the numbers</div>
+    <p class="note">All values are computed from the aligned 5pm tables for 30 July 2024, using only observations available by 5pm ET that day. Returns are natural-log returns, except the 20-day volatility, which uses simple returns so that it matches the hurdle exactly. Z-scores use the trailing 260 decision days. Oil is lagged one business day. The sector features are derived from licensed J-Quants indices. Their values are withheld. The US-only rates ablation is a separate run of the whole chain, not a column. On the mechanical link: the 20-day volatility is the hurdle itself and does not change the base rate under the scaled threshold; the 5-over-20 ratio and the size of yesterday's move detect rising volatility, which raises the positive rate because the hurdle lags. If either is selected, part of that is threshold mechanics rather than direction, and the report says so.</p>
+  </section>
+</div>
+
+</body></html>

@@ -63,15 +63,18 @@ def get_report(dsn, query):
         requested = date.fromisoformat(requested)
     with psycopg.connect(dsn, connect_timeout=3) as db:
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
-        dates = [r[0] for r in db.execute("SELECT DISTINCT session FROM benchmark_daily ORDER BY session")]
+        canonical = db.execute("SELECT to_regclass('paper_book.saix_basket_prices')").fetchone()[0]
+        # Publish weights only when the entire fixed basket has a valuation.
+        source = "(SELECT * FROM paper_book.saix_basket_prices WHERE priced_members=10) AS prices" if canonical else "benchmark_daily"
+        dates = [r[0] for r in db.execute(f"SELECT DISTINCT session FROM {source} ORDER BY session")]
         if not dates or (requested is not None and requested not in dates):
             raise LookupError("No priced benchmark for that session.")
         day = requested or dates[-1]
         members = [dict(ticker=ticker, name=name, reference_shares=shares, close=float(price),
                         currency=currency, source=source, value_usd=float(value), weight=float(weight))
                    for ticker,name,shares,price,currency,source,value,weight in
-                   db.execute("""SELECT symbol,name,reference_shares,price,currency,source,value,weight
-                                FROM benchmark_daily WHERE session=%s ORDER BY weight DESC""", (day,))]
-    return dict(benchmark_id="Benchmark 1", session=day.isoformat(), source="FMP", currency="USD",
+                   db.execute(f"""SELECT symbol,name,reference_shares,price,currency,source,value,weight
+                                FROM {source} WHERE session=%s ORDER BY weight DESC""", (day,))]
+    return dict(benchmark_id="Benchmark 1", name="SAIX Ten-Stock Reference Index", session=day.isoformat(), source="FMP", currency="USD",
                 reference_basket_value_usd=round(sum(m["value_usd"] for m in members), 2),
                 sessions=[d.isoformat() for d in dates], members=members)

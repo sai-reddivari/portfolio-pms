@@ -79,6 +79,41 @@ def read_inputs(path=DATABASE, end="2026-12-02"):
     return symbols, prices
 
 
+def read_open_close_inputs(path=DATABASE, end="2026-12-02", prices_database=None):
+    """Validate each as-traded open and close against the dated fixed benchmark membership."""
+    if prices_database is None:
+        from ..market_data.daily_prices import PRICE_DATABASE
+        prices_database = PRICE_DATABASE
+    price_path = Path(prices_database)
+    if not price_path.is_file():
+        raise FileNotFoundError(f"SAIX requires locally loaded as-traded prices at {price_path}")
+    with closing(sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        members = db.execute("""SELECT m.instrument_id,s.provider_symbol,m.reference_close,m.reference_shares
+            FROM benchmark_members m JOIN securities s USING(instrument_id) WHERE m.benchmark_id='Benchmark 1'
+            AND m.reference_date=? AND m.currency='USD' ORDER BY m.instrument_id""", (START,)).fetchall()
+    symbols = {i:s for i,s,_,_ in members}
+    if len(members) != 10 or len(set(symbols.values())) != 10 or any(q != 20 for _,_,_,q in members):
+        raise ValueError("Expected ten unique members and 20 reference shares in the saved benchmark.")
+    days = sorted(trading_days(START, end))
+    opens, closes = {d:{} for d in days}, {d:{} for d in days}
+    with closing(sqlite3.connect(price_path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        for k,sym,d,o,c in db.execute("""SELECT instrument_id,symbol,session,open,close FROM daily_price_data
+                WHERE provider='FMP' AND price_basis='AS_TRADED' AND session BETWEEN ? AND ?""", (START, end)):
+            if k not in symbols:
+                continue
+            if sym != symbols[k] or d not in opens or k in opens[d] or o is None or c is None:
+                raise ValueError(f"Invalid SAIX as-traded price for {sym} on {d}")
+            o,c = D(str(o)),D(str(c))
+            if not o.is_finite() or not c.is_finite() or min(o,c) <= 0:
+                raise ValueError(f"Invalid open or close for {sym} on {d}")
+            opens[d][k], closes[d][k] = o,c
+    if any(d.keys() != symbols.keys() for d in closes.values()):
+        raise ValueError("Incomplete native open/close history for SAIX.")
+    if any(closes[START][k] != D(str(ref)) for k,_,ref,_ in members):
+        raise ValueError("As-traded inception closes do not reconcile to the saved benchmark.")
+    return symbols, opens, closes
+
+
 def fees(orders, prices):
     """Allocate each rounded daily fee component to orders by largest cent remainder."""
     raw = {}
@@ -191,12 +226,13 @@ def opening_plan(state, marks):
     return dict.fromkeys(marks, q), sorted(marks)
 
 
-def replay(symbols, history, policy="full-replication", *, mark_source="FMP"):
+def replay(symbols, history, policy="full-replication", *, opens=None, mark_source="FMP"):
     if policy not in {"full-replication", "cash-first"}:
         raise ValueError("Unknown SAIX policy.")
     prefix = f"SAIX:{policy}"
     state = State(dict.fromkeys(symbols, 0))
     output = {"version": 1, "portfolio_id": "SAIX", "source": "saix-paper", "mark_source": mark_source,
+              "execution_basis": "next-session as-traded open" if opens is not None else "legacy close-only fixture",
               "account": "SAIX-USD", "sleeve": "replication", "policy": policy,
               "orders": [], "fills": [], "capital_events": [], "settlements": [],
               "snapshots": [], "exceptions": []}
@@ -234,7 +270,13 @@ def replay(symbols, history, policy="full-replication", *, mark_source="FMP"):
     def execute(day, orders, marks, mark_day, phase):
         by_id = {o["instrument_id"]: o for o in orders}
         offered = {k: o["quantity"] for k, o in by_id.items()}
-        accepted = cap_purchases(offered, marks, state.free_cash(), list(by_id))
+        if opens is not None and all(o["reason"] == "seed" for o in orders):
+            # Opening orders were capped at the prior close. Scale the equal-share basket
+            # down together if a higher opening auction leaves the original basket unfunded.
+            affordable, _ = opening_plan(state, marks)
+            accepted = {k:min(n, affordable[k]) for k,n in offered.items() if min(n, affordable[k]) > 0}
+        else:
+            accepted = cap_purchases(offered, marks, state.free_cash(), list(by_id))
         fee_lines = fees(accepted, marks)
         settle = next_session(day)
         total_fee = D(0)
@@ -256,7 +298,7 @@ def replay(symbols, history, policy="full-replication", *, mark_source="FMP"):
             output["fills"].append({"external_id": order["external_id"].replace(":order", ":fill"),
                                     "order_id": order["external_id"], "instrument_id": k,
                                     "symbol": symbols[k], "effective_at": timestamp(day, phase),
-                                    "price_date": mark_day, "price_source": mark_source,
+                                    "price_date": mark_day, "price_source": "FMP_AS_TRADED_OPEN" if opens is not None else mark_source,
                                     "quantity": filled, "price": marks[k], "fee": fee,
                                     "fees": parts, "trade_cash": trade_cash, "settle_on": settle})
         return total_fee
@@ -273,8 +315,12 @@ def replay(symbols, history, policy="full-replication", *, mark_source="FMP"):
             capital(day, "redemption_payment", -state.payable, 0, -state.payable, None)
         if pending:
             phase = pending[0]["eligible_phase"]
-            mark_day = START if phase == "open" else day
-            cumulative_fees += execute(day, pending, history[mark_day], mark_day, phase)
+            if opens is None:
+                mark_day = START if phase == "open" else day
+                execution_marks = history[mark_day]
+            else:
+                mark_day, execution_marks = day, opens[day]
+            cumulative_fees += execute(day, pending, execution_marks, mark_day, phase)
             if state.payable > 0 and state.free_cash() < 0:
                 output["exceptions"].append({
                     "date": day, "reason": "redemption-reserve-short-after-fills",
@@ -321,7 +367,7 @@ def replay(symbols, history, policy="full-replication", *, mark_source="FMP"):
                 if residual > CORRECTION_BAND:
                     output["exceptions"].append({"date": day, "reason": "proposal-exceeds-5bp-band",
                                                  "max_active_bp": residual*10000})
-                pending = proposal(day, next_session(day), qs, rank, "+".join(triggers), "close")
+                pending = proposal(day, next_session(day), qs, rank, "+".join(triggers), "open" if opens is not None else "close")
         pnl = nav - prior_nav - flow
         cumulative_pnl += pnl
         basket = sum(prices.values()) * 20
@@ -361,8 +407,8 @@ def replay(symbols, history, policy="full-replication", *, mark_source="FMP"):
 
 def run_replay(database=DATABASE, end="2026-12-02", policy="full-replication"):
     """Replay real workshop prices; Decimal fields serialize losslessly as JSON strings."""
-    symbols, history = read_inputs(database, end)
-    return replay(symbols, history, policy)
+    symbols, opens, history = read_open_close_inputs(database, end)
+    return replay(symbols, history, policy, opens=opens)
 
 
 def main():
@@ -372,17 +418,17 @@ def main():
     parser.add_argument("--policy", choices=["full-replication", "cash-first", "both"], default="both")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    symbols, history = read_inputs(args.database, args.end)
+    symbols, opens, history = read_open_close_inputs(args.database, args.end)
     policies = ["full-replication", "cash-first"] if args.policy == "both" else [args.policy]
     data = {"schema": "saix-paper-replay/v1", "input": "workshop FMP price-return history",
             "usage": "Each run is an alternative complete paper book. Import only one policy per account.",
-            "assumptions": ["Paper fill at session close except opening load at prior close",
+            "assumptions": ["Orders use prior session closes and fill at the next as-traded open",
                             "Fixed basket, no splits, dividends or interest; no additional slippage",
                             "Sales and purchases net for settlement on the next equity session; redemption payable reserved",
-                            "If a sale falls short at next close, queue fresh sales before paying the full redemption",
+                            "If a sale falls short at the next open, queue fresh sales before paying the full redemption",
                             "One order per stock per basket; component fees rounded half up per day",
                             "USD capital cash and redemption liabilities rounded to cents"],
-            "runs": [replay(symbols, history, p) for p in policies]}
+            "runs": [replay(symbols, history, p, opens=opens) for p in policies]}
     args.output.write_text(json.dumps(data, indent=2, default=str, allow_nan=False) + "\n")
     print(f"Wrote {len(policies)} replay(s) and {len(history)} sessions to {args.output}")
 
