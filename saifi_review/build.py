@@ -69,6 +69,17 @@ def desk(t):
     return t
 
 
+def review_navigation(t):
+    # Move the existing families in document order, preserving the active page and sublinks.
+    start = t.index('<section class="nav-portfolios">')
+    end = t.index('</section>', start) + len('</section>')
+    dashboards = replace(t[start:end], '<h2>Portfolios &amp; Strategies</h2>',
+                         '<h2>Portfolio Dashboards</h2>')
+    operations = '<section class="nav-book">'
+    return replace(t[:start] + t[end:], operations,
+                   insights.navigation() + dashboards + operations)
+
+
 def revise(name,t):
     t=hedges.enhance(name,t)
     if name in ('usdjpy-decision-clock.html','usdjpy-decision-window.html'):
@@ -98,8 +109,7 @@ def revise(name,t):
         t=replace(t,'<h2>Booked historical round trips</h2>','<h2 id="ti-roundtrips">Booked historical round trips</h2>')
     t=t.replace('>Ideas · Beta</a>', '>Text to Trade · Beta</a>')
     if 'class="nav-book"' in t:
-        target='<section class="nav-book">'
-        t=replace(t,target,insights.navigation()+target)
+        t=review_navigation(t)
         t=replace(t,'</head>','<style>'+asset('review.css')+'</style></head>')
         if name not in ['index.html','desk.html','insights.html','technical-guide.html']:
             tag,explain={

@@ -27,6 +27,15 @@ const out=path.resolve(__dirname,'../output/saifi-review');
   if(local) for(const f of fs.readdirSync(path.join(out,'site')).filter(n=>n.endsWith('.html'))){
     await go(f);await checkWidth(f+suffix);
     if(await p.locator('.nav-book').count()){
+      const nav=p.locator('aside nav');
+      if(mobile) await click('aside .menu');
+      assert.deepEqual(await nav.locator('section > h2').allTextContents(),
+        ['Trading Desk','Trading Insights','Portfolio Dashboards','Portfolio Operations','Reference Data'],f);
+      assert.equal(await nav.locator('.nav-portfolios .nav-family').count(),4,f);
+      assert.equal(await nav.locator('.nav-portfolios .subnav').count(),10,f);
+      assert.equal(await nav.locator('.nav-book > a').first().innerText(),'Paper Operations',f);
+      await checkWidth(f+' open menu');
+      if(mobile) await click('aside .menu');
       assert.equal(await p.locator('.nav-insights>a[href^="insights.html#"]').count(),5,f);
       assert.equal(await p.locator('.nav-book a[href="insights.html"]').count(),0,f);
     }
