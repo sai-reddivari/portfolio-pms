@@ -59,6 +59,39 @@ def _features(m):
     return "".join(parts)
 
 
+def _observation(observation):
+    if not observation:
+        return ""
+    labels = {
+        "historical_live_quote_and_delivery_coverage": "Historical forecast delivery and executable quotes",
+        "post_holdout_to_forward_funding": "Between the holdout and forward funding",
+        "forward_observation": "Forward supervised sessions and market evidence",
+    }
+    reasons = {
+        "no_predeclared_supervised_session": "No approved supervised session is connected.",
+        "frozen_replay_mismatch": "Frozen replay reconciliation requires review.",
+        "forward_account_mismatch": "Forward account reconciliation requires review.",
+        "open_position_requires_exit_review": "An open position requires exit review.",
+        "same_session_exit_cooldown": "Same-session reentry cooldown is in effect.",
+    }
+    status = reasons.get(observation["reason"], "No eligible forward decision was observed.")
+    periods = [
+        (labels.get(period["kind"], "Forward decision coverage"),
+         period.get("from_session", period.get("session")),
+         period.get("through_session", period.get("through_as_of", "")[:10]))
+        for period in observation["uncovered_periods"]
+    ]
+    audit = observation["historical_replay"]
+    audit_message = ""
+    if audit and audit["reconciled"]:
+        audit_message = (
+            f'<p>Reconciled {audit["round_trips"]} modeled round trips and {audit["fill_count"]} booked legs '
+            f'with {yen(Decimal(audit["cash_jpy"]))} in ending cash.</p>'
+        )
+    return ('<h3>Evidence Coverage</h3>'+f'<p>{e(status)}</p>'+audit_message
+            +table(["Uncovered period", "From", "Through"], periods))
+
+
 def _execution(r):
     live=r["forward"]
     body=('<section><h2>Decision and Execution</h2><ol class="fx-clock">'
@@ -75,8 +108,8 @@ def _execution(r):
         body+=('<h3>Forward Paper Account</h3>'
                f'<p>Funded {e(live["inception"])} · {yen(live["cash_jpy"])} cash · {live["base_units_usd"]:,.0f} open USD units · {live["fill_count"]} paper fills.</p>')
         if live["mark"] is not None:
-            body+=f'<p><small>Account value {usd(live["nav_usd"])} at {live["mark"]:,.3f} JPY/USD, {e(live["mark_session"])} FMP close. Waiting for prospective forecasts and verified quote capture.</small></p>'
-    return body+'</section>'
+            body+=f'<p><small>Account value {usd(live["nav_usd"])} at {live["mark"]:,.3f} JPY/USD, {e(live["mark_session"])} FMP close.</small></p>'
+    return body+_observation(r.get("observation"))+'</section>'
 
 
 def _performance(r):

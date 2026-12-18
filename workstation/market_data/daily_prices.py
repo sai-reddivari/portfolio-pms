@@ -73,10 +73,10 @@ def get_chunk(instrument, basis, start, end, key):
         ohlc = [("open",),("high",),("low",),(symbol,)]
     headers = {"x-api-key":key} if provider == "J-Quants" else {}
     units = instrument["research_units"] or ("Index points" if basis == "PRICE_INDEX" else "USD per share")
-    fetched = datetime.now(timezone.utc).isoformat()
     pages, days = set(), set()
     while True:
         raw = get(endpoint, params, headers)
+        fetched = datetime.now(timezone.utc).isoformat()  # This page has actually arrived.
         next_page = None
         if endpoint == FRED:
             records = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))

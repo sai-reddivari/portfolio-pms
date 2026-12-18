@@ -76,7 +76,8 @@ def oversight_grid(report, offline):
     booked_by_id={r['booking_id']:r for r in fills}
     proposals=report.get("trade_proposals",[])
     origins={"INSTITUTIONAL":"Opening allocation import", "INSTITUTIONAL_HEDGE":"Approved hedge research",
-             "INSTITUTIONAL_CSV":"Book import"}
+             "INSTITUTIONAL_CSV":"Book import", "OVERLAY_BETA_V1":"Event overlay beta",
+             "CORE_PM_PAPER":"Core PM simulation", "KALSHI_PAPER_SETTLEMENT":"Event settlement"}
     proposal_ids={p['proposal_id'] for p in proposals}
     def origin(f):
         if f['external_id'] in proposal_ids:
@@ -182,8 +183,10 @@ def institutional_html(r, offline=False):
         return page(r["portfolio"],out,offline)
     day = str(r["as_of"])
     out += f'<p>USD paper portfolio · valuation snapshot for {e(day)}</p>'
-    out += '<p>Three core sleeves invest in global macro, US equities and US fixed income. An AI-assisted research workflow starts with the holdings, shocks their exposures and identifies Kalshi contracts with settlement conditions that could offset a sleeve or whole-fund loss. The desk reviews the terms, quoted size and premium before approving a paper ticket. Compare the remaining loss if a hedge pays with the loss if it misses: a discrete payout can diversify the book, but its trigger can miss the move that hurt the holdings.</p>'
+    out += '<p>Three core sleeves invest in global macro, US equities and US fixed income. An AI-assisted research workflow starts with the holdings, shocks their exposures and identifies Kalshi contracts with settlement conditions that could offset a sleeve or whole-fund loss. The original Fed and GDP scenarios show how a contract can miss the very loss it was meant to offset. The local paper desk also screens new contracts against the latest holdings and checks settlement rules, available size and cost.</p>'
     if not offline:
+        out += ('<p class="panel-links"><a href="/operations#overlay">Event overlay decisions</a> · '
+                '<a href="/operations#core">Core portfolio plans</a> · <a href="/investment-team">Investment team</a></p>')
         out += '<form><label>As of <select name="date">' + "".join(
             f'<option{" selected" if str(d) == day else ""}>{e(d)}</option>' for d in r["sessions"]
         ) + '</select></label> <button>View close</button></form>'

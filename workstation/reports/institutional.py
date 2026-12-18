@@ -129,9 +129,9 @@ def report(db, as_of=None, *, with_sleeve_history=False):
     pending=rows(db,"""SELECT p.proposal_id,p.decided_at,p.execution_session,p.symbol,p.signed_quantity,
                    p.execution_basis,p.purpose,b.booking_id FROM paper_book.listed_trade_proposal p
                    LEFT JOIN paper_book.booking b ON b.account_id=p.account_id AND b.source='INSTITUTIONAL_CSV'
-                   AND b.external_id=p.proposal_id WHERE p.portfolio_id=%s AND
+                   AND b.external_id=p.proposal_id AND b.event_date<=%s WHERE p.portfolio_id=%s AND
                    (%s::date IS NULL OR (p.decided_at AT TIME ZONE 'America/New_York')::date<=%s)
-                   ORDER BY p.proposal_id""",(pid,day if as_of else None,day))
+                   ORDER BY p.proposal_id""",(day,pid,day if as_of else None,day))
     from ..accounting.strategy_closeout_worker import load_status
     result = dict(portfolio=NAME,as_of=str(day),closeout_refresh=load_status() if not as_of else None,sessions=list(map(str,sessions)),sleeves=by_sleeve,totals=totals,
                 positions=position_rows,daily=daily,monthly=[dict(month=m,pnl=_sum(v)) for m,v in monthly.items()],

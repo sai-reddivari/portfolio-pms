@@ -1,5 +1,6 @@
 """Portfolio totals, binary settlement outcomes and isolated perpetual risk."""
 from decimal import Decimal
+from .names import RETAIL
 from .views import e,metric,page,table,usd
 from ..market_data.kalshi import NEW_YORK
 from ..reports.related_contracts import related
@@ -65,7 +66,7 @@ def contract_table(headers, rows, ideas=None, footer=None):
 def render(r,offline=False):
     binaries=r["positions"]
     perps=r.get("perp_positions",[])
-    body=f'<h1>Event Markets Trading Book</h1><p>This USD paper portfolio trades binary event contracts and can hold perpetual futures in an isolated-margin account. Follow a ticket from its original side and price through fees, cash, exposure and portfolio P&amp;L. Each fill retains the side entered, while the book values the resulting economic position. Open a holding to reconcile its cost basis, mark and possible settlement payouts.</p>'
+    body=f'<h1>{e(RETAIL)}</h1><p>This USD paper portfolio trades binary event contracts and can hold perpetual futures in an isolated-margin account. Follow a ticket from its original side and price through fees, cash, exposure and portfolio P&amp;L. Each fill retains the side entered, while the book values the resulting economic position. Open a holding to reconcile its cost basis, mark and possible settlement payouts.</p>'
     body+=('<p>In the <a href="#related-contracts">Contract Payoff Lab</a>, start with a contract you hold. '
            'The research assistant pairs it with a second trade whose payout depends on the same event, deadline or playoff result. '
            'Change the trade size to see what it would cost and how much you would gain or lose in each outcome. '

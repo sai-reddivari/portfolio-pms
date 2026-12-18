@@ -121,7 +121,9 @@ def binaries(db,day):
     if table_exists(db,'paper_market.binary_quote'):
         data += rows(db,"""SELECT instrument_id,observed_at,(observed_at AT TIME ZONE 'America/New_York')::date
             AS session,yes_bid,yes_ask,NULL::numeric AS last_trade,'observed book' AS origin
-            FROM paper_market.binary_quote WHERE observed_at<((%s::date+1)::timestamp AT TIME ZONE 'America/New_York')""",(day,))
+            FROM paper_market.binary_quote
+            WHERE observed_at<=statement_timestamp()
+              AND observed_at<((%s::date+1)::timestamp AT TIME ZONE 'America/New_York')""",(day,))
     for q in sorted(data,key=lambda r:r['observed_at']):
         px,method = binary_mark(q['yes_bid'],q['yes_ask'],q['last_trade'])
         if px is not None:

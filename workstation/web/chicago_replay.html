@@ -1,0 +1,177 @@
+<style>
+#chi{max-width:1270px;margin:auto;--navy:#162942;--blue:#254e94;--border:#cdd9e9;--sub:#465b76;color:var(--navy);font-variant-numeric:tabular-nums;container-type:inline-size}
+#chi .row,#chi .bar,#chi .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem}
+#chi .kicker,#chi .met dt{font:700 .8rem/1.4 system-ui;letter-spacing:.055em;text-transform:uppercase}
+#chi .kicker{color:var(--blue)}#chi .kicker span{color:var(--sub);letter-spacing:.025em}
+#chi h1{font-size:clamp(1.75rem,3.3cqw,2.85rem);margin:1.05rem 0 .6rem;letter-spacing:-.025em}
+#chi .lead{font:1.08rem/1.47 system-ui;margin:.5rem 0 1rem}
+#chi .bar{border-radius:8px;background:#e6eefc;border:1px solid #cad9f1;padding:.6rem .8rem;gap:.5rem}
+#chi .bar strong{color:var(--sub);font-size:.85rem}#chi .bar button,#chi .bar select{min-height:40px;padding:.55rem .8rem;border-radius:6px;font-size:.94rem;font-weight:650;cursor:pointer}
+#chi .bar button{background:transparent;color:var(--blue);border:0;flex:auto}#chi .bar button[aria-pressed=true]{background:var(--blue);color:white}
+#chi .bar select{color:var(--blue);background:white;border-color:var(--border);max-width:18.7rem}
+#chi :focus-visible{outline:3px solid #90611a;outline-offset:3px}
+#chi h2{margin:0;font-size:clamp(1.4rem,2.36cqw,1.85rem)}#chi .head{margin:1.3rem 0 .7rem;align-items:baseline}
+#chi .head span,#chi .fine{color:var(--sub);font-size:.92rem}
+#chi .panel{background:white;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+#chi table{font-size:1rem}#chi th{text-align:right;background:#e8eef7;font-size:.92rem}
+#chi :is(td,th){padding:.67rem 1rem;text-align:right;vertical-align:middle}
+#chi :is(td,th):first-child{text-align:left;font-weight:650}
+#chi .total{padding:.65rem 1rem}#chi .loss{color:#a02f30;font-weight:700}#chi .gain{color:#05644e;font-weight:700}
+#chi .met{background:var(--navy);border-radius:8px;color:white;margin:0;display:grid;grid-template-columns:1fr 1fr 1.25fr 1.6fr;padding:1rem 0}
+#chi .met div{padding:0 1.25rem;border-left:1px solid #445e81}#chi .met div:first-child{border:0}
+#chi .met dt{color:#c1d3f0}#chi .met dd{font-weight:680;font-size:1.36rem;margin:.32rem 0 0}
+#chi .cards{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+#chi article{display:flex;flex-direction:column;gap:.88rem;padding:1.12rem}#chi article p{margin:0}
+#chi h3{font:500 clamp(1.2rem,2cqw,1.56rem)/1.25 Georgia,serif;margin:0}
+#chi .chip{font-size:.86rem;font-weight:700;color:#07634e;background:#dbf3ea;padding:.22rem .73rem;border-radius:2rem}
+#chi .wait{background:#fff0d7;color:#804400}
+#chi .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:0;border-bottom:1px solid var(--border);padding:0 0 .9rem}
+#chi .facts dt{font-size:.9rem;color:var(--sub)}#chi .facts dd{margin:.3rem 0 0;font-weight:650;font-size:1.35rem}
+#chi .note{font-weight:600;color:var(--blue);margin-top:auto}
+#chi .evidence{margin:.4rem 0 0}#chi .evidence summary{padding:.75rem 0;color:var(--blue)}
+#chi .evidence details{margin:0;border-top:1px solid var(--border)}
+#chi .explain{margin:1.25rem 0 1rem}#chi .explain p{font-size:.99rem;color:var(--sub)}
+#chi .history{padding-left:1.4rem}#chi .history li{padding:.3rem 0}
+#chi .evidence table{font-size:.92rem}#chi .grid-note{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:.85rem}
+#chi .grid-note a{font-weight:650}
+@container (max-width:895px){
+#chi .bar strong{flex-basis:100%}#chi .bar select{max-width:100%}
+#chi .cards{grid-template-columns:1fr}#chi .met{grid-template-columns:1fr 1fr;row-gap:1.1rem}
+#chi .met div:nth-child(3){border:0}#chi :is(td,th){padding:.6rem .45rem}
+}
+@container (max-width:700px){
+#chi .bar button{flex:1 1 25%;padding:.4rem .25rem;line-height:1.4}#chi .bar button span{display:block}
+#chi .bar select{width:100%}#chi .met dd{font-size:1.07rem}#chi .met div{padding:0 .8rem}
+#chi .book :is(table,tbody){display:block}#chi .book thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+#chi .book tr{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;padding:1rem;border-bottom:1px solid var(--border)}
+#chi .book td{display:block;border:0;text-align:left;padding:0}#chi .book td:first-child{grid-column:1/-1}
+#chi .book td:not(:first-child):before{display:block;content:attr(data-label);font-size:.8rem;color:var(--sub)}
+#chi .facts dd{font-size:1.12rem}#chi .facts dt{font-size:.82rem}
+#chi .lead{font-size:1rem}#chi .kicker{font-size:.75rem}#chi .bar{gap:.35rem;padding:.5rem}
+}
+</style>
+<section id="chi" aria-label="Chicago Temperature strategy">
+<div class="row kicker"><div><a href="retail.html">Event Contracts &amp; Perps</a> &nbsp;/&nbsp; Chicago Temperature</div><span>Chicago Midway &nbsp; · &nbsp; Dec 17, 2026 &nbsp; · &nbsp; Paper replay</span></div>
+<div aria-live="polite" aria-atomic="true"><h1 id="ch-title"></h1><p class="lead" id="ch-lead"></p></div>
+<div class="bar" role="group" aria-label="Key decisions on December 16, Central time">
+<strong>Dec 16 · CT</strong>
+<button data-cycle="19">5:54 PM <span>High filled</span></button>
+<button data-cycle="170">8:27 PM <span>Low skipped</span></button>
+<button data-cycle="171">8:58 PM <span>Low filled</span></button>
+<select aria-label="All saved milestones in Central time" id="ch-cycle"></select>
+</div>
+<div class="head"><h2>Open paper positions</h2><span id="ch-asof"></span></div>
+<div class="panel book"><table aria-label="Illustrative open contracts and costs"><thead><tr><th>Dec 17 contract</th><th>Quantity</th><th>Entry each</th><th>Fees</th><th>Total paid</th><th>Mark each</th><th>Open P&amp;L</th></tr></thead><tbody id="ch-positions"></tbody></table>
+<div class="row total"><span class="fine">Paper fills · Illustrative quotes and marks · P&amp;L includes fees.</span><strong id="ch-total"></strong></div></div>
+<div class="head"><h2>What the strategy knew at the time</h2><span>National Weather Service · 24 of 24 forecast hours</span></div>
+<dl class="met"><div><dt>High forecast</dt><dd>35°F</dd></div><div><dt>Low forecast</dt><dd id="ch-low"></dd></div><div><dt>Forecast time</dt><dd id="ch-fc"></dd></div><div><dt>Midway station check</dt><dd id="ch-obs"></dd></div></dl>
+<div id="ch-cards" class="cards"></div>
+<div class="explain"><strong>How the strategy selects a trade</strong>
+<p>Each winning contract pays $1. The strategy estimates the chance of each temperature range from the hourly forecast, assuming a 2°F standard deviation. It compares YES and NO prices and requires at least 5¢ of estimated value above cost per contract after fees. This model is illustrative. A positive estimate can still lead to a loss.</p>
+<p>Each daily high and low gets one entry, capped at 10 contracts and $5 including fees. A recent station reading checks that the weather feed is current. Only the official Chicago Midway climate report (CLIMDW) and the exchange’s final result can settle these contracts.</p></div>
+<div class="evidence">
+<details><summary>What changed in the market?</summary><div id="ch-quotes"></div></details>
+<details><summary>Trace the paper fills and fees</summary><ol class="history" id="ch-trades"></ol></details>
+<details><summary>Weather checks and replay evidence</summary><p id="ch-checks"></p><p>Only observations available by the selected time are used. The strategy requires a complete hourly forecast no older than 12 hours and a Midway observation no older than two hours. Quotes must be recent, with a bid below the offer and at least one contract on each side.</p><p>Weather and decision times come from the saved replay. The entries match the simulated fills in <a href="trades.html#strategy=Weather">Trade History</a>. Offered size and quotes are illustrative. Midpoints are examples, not live valuations. The operational counts below describe the original replay.</p></details>
+</div>
+<div class="grid-note fine"><a href="operations.html">Review paper operations →</a><span id="ch-audit"></span></div>
+<noscript>Enable JavaScript to step through the recorded weather and simulated orders.</noscript>
+</section>
+
+<script>
+(() => {
+  const $ = id => document.getElementById('ch-'+id);
+  const set = (id,value) => { $(id).textContent=value; };
+  // Fixed educational replay. The weather, paper fills, decision chronology and audit counts
+  // are historical. Displayed quotes and market sizes are illustrative.
+  const frames = [
+    [18, '5:44:55 PM', 'Observation only', 1361],
+    [19, '5:54:04 PM', 'High filled', 1382],
+    [20, '5:55:04 PM', 'High held', 1399],
+    [170, '8:27:35 PM', 'Low skipped', 3816],
+    [171, '8:58:02 PM', 'Low filled', 3837],
+    [172, '9:11:22 PM', 'Both held', 3854],
+    [399, '12:54:08 AM', 'Both held', 7400]
+  ];
+  const money = c => (c<0?'−':'')+(Math.abs(c)>=100?'$'+(Math.abs(c)/100).toFixed(2):Number(Math.abs(c).toFixed(2))+'¢');
+  const signed = c => (c>0?'+':'')+money(c);
+  const names = ['Daily high · 33°F or below','Daily low · 27–28°F'];
+  // Probabilities computed from N(35, 2²) at 33.5 and N(28, 2²) over 26.5–28.5.
+  const entries = [
+    {cycle:19, qty:1, ask:2, bid:1, size:1.5, payout:22.662735, time:'5:54 PM'},
+    {cycle:171, qty:10, ask:22, bid:17, size:36, payout:37.207897, time:'8:58 PM'}
+  ].map((v,i)=>{
+    const fee=Math.ceil(0.07*v.qty*v.ask*(100-v.ask)/100);
+    const cost=v.qty*v.ask+fee;
+    const mark=(v.ask+v.bid)/2;
+    return {...v, name:names[i], cost, fee, mark, pnl:v.qty*mark-cost, edge:v.payout-cost/v.qty};
+  });
+  const texts={
+    18:['The strategy checked the forecast before trading began','The next day’s forecast covered all 24 hours. Paper trading was paused, so both the high and low stayed unfilled.'],
+    19:['The strategy paid 3¢ for a high of 33°F or less','The forecast high was 35°F. The model still gave a high of 33°F or less a 22.7% chance, worth 22.7¢ on a $1 payout. One contract cost 3¢ with fees. None of the six daily low ranges met the minimum size on both sides.'],
+    20:['The strategy kept its high contract and waited on the low','The strategy allows one purchase per daily high and low. It kept the existing high contract and skipped the low because no range met the order size rule.'],
+    170:['Ten contracts were available, but the price was too high','The forecast low held at 30°F. The model gave 27–28°F an 18.7% chance, worth 18.7¢ on a $1 payout. Sellers wanted 25¢ before fees. None of the other low ranges cleared the 5¢ minimum either.'],
+    171:['A 2°F drop in the forecast led to a purchase of 10 contracts','The forecast low fell from 30°F to 28°F. The model’s estimate for 27–28°F rose from 18.7% to 37.2% as the offer fell to 22¢. The strategy bought its limit of 10 and kept the high position.'],
+    172:['Both positions stayed open without a second purchase','The strategy had already entered each market. The one-entry rule blocked repeat purchases, even though the forecast still supported the low trade.'],
+    399:['Both positions were open as the forecast day began','Midway reported 30.2°F at 12:30 AM on December 17. That single reading cannot establish the full day’s high or low. Both positions were awaiting the official outcome.']
+  };
+  const chip = (label,wait=false) => '<span class="chip'+(wait?' wait':'')+'">'+label+'</span>';
+  const facts = pairs => '<dl class="facts">'+pairs.map(([key,value,style])=>'<div><dt>'+key+'</dt><dd class="'+(style||'')+'">'+value+'</dd></div>').join('')+'</dl>';
+  function decision(i,n) {
+    const p=entries[i];
+    const card=(title,tag,body)=>'<article class="panel"><div class="row"><h3>'+title+'</h3>'+tag+'</div>'+body+'</article>';
+    if(n===18)return card(i?'Daily low':'Daily high',chip('Paused',true),'<p>Observation only. No order was submitted.</p>');
+    if(i && n<170)return card('Daily low · All six ranges',chip('Skipped',true),
+      '<strong>No range met the minimum order size on both sides.</strong>'+
+      facts([['No bid','2 of 6'],['Too little offered','4 of 6'],['Minimum size','1 contract']])+
+      '<p>Each market needs a buyer and a seller quoting at least one whole contract.</p><p class="note">Only half a contract was offered for 27–28°F.</p>');
+    if(i && n===170)return card(p.name,chip('Skipped',true),
+      '<strong>Sellers now offered 10 contracts, up from half a contract.</strong>'+
+      facts([['Expected payout','18.66¢'],['Offer before fees','25¢'],['Difference','−6.34¢','loss']])+
+      '<p>The price exceeded the estimated payout even before fees.</p><p class="note">No low order was placed.</p>');
+    const held=n>p.cycle;
+    return card(p.name,chip((held?'Held ':'Bought ')+p.qty+' YES'),
+      '<strong>At entry, the model gave YES a '+(p.payout).toFixed(1)+'% chance.</strong>'+
+      facts([['Expected payout',money(p.payout)],['Cost with fees',money(p.cost/p.qty)],['Model edge',signed(p.edge),'gain']])+
+      '<p>'+(held?'Already bought at '+p.time+'. The rule blocks a second entry.':p.size+' offered at '+money(p.ask)+'. '+(i?'The order reached the 10-contract limit.':'Only one whole contract was available.'))+'</p>'+
+      '<p class="note">If YES &nbsp;'+signed(100*p.qty-p.cost)+' &nbsp; / &nbsp; If NO &nbsp;'+money(-p.cost)+' &nbsp; · &nbsp; '+p.qty+' contract'+(i?'s':'')+'</p>');
+  }
+  const select=$('cycle');
+  for (const [id,time,label] of frames) {
+    select.add(new Option((id===399?'Dec 17 · ':'')+time+' · '+label,id));
+  }
+  const buttons=document.querySelectorAll('#chi [data-cycle]');
+  function draw(n){
+    const [,time,,count]=frames.find(f=>f[0]===n);
+    select.value=n;
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.cycle===n)));
+    set('title',texts[n][0]);set('lead',texts[n][1]);
+    set('asof',(n===399?'Dec 17':'Dec 16')+' · '+time+' CT · Illustrative prices');
+    set('low',n<171?'30°F':'28°F');
+    set('fc',n<171?'Dec 16 · 2:40 PM':n===399?'Dec 17 · 12:21 AM':'Dec 16 · 8:11 PM');
+    set('obs',n<170?'28.4°F at 5:20 PM':n===170?'28.4°F at 7:45 PM':n===171?'28.4°F at 8:35 PM':n===172?'28.4°F at 8:55 PM':'30.2°F at 12:30 AM');
+    $('cards').innerHTML=decision(0,n)+decision(1,n);
+    const valued=entries.map((p,i)=> {
+      const mark=i && n===399 ? 17.5 : p.mark;
+      return {...p,mark,pnl:mark*p.qty-p.cost};
+    });
+    const open=valued.filter(p=>n>=p.cycle);
+    const labels=['','Quantity','Entry each','Fees','Total paid','Mark each','Open P&L'];
+    $('positions').innerHTML=valued.map((p,i)=>{
+      const row=n<p.cycle?[(i?'Daily low':'Daily high')+' · No position','0','—','—','—','—','—']:
+        [p.name,p.qty+' YES',money(p.ask),money(p.fee),money(p.cost),money(p.mark),signed(p.pnl)];
+      return '<tr>'+row.map((s,k)=>'<td data-label="'+labels[k]+'" class="'+(k===6&&s.startsWith('−')?'loss':'')+'">'+s+'</td>').join('')+'</tr>';
+    }).join('');
+    const sum=k=>open.reduce((total,p)=>total+p[k],0);
+    set('total','Total cost  '+money(sum('cost'))+'   /   Open P&L  '+signed(sum('pnl')));
+    $('trades').innerHTML=open.map(p=>'<li><b>'+p.time+' CT · '+p.name+'</b> — '+p.qty+' YES × '+money(p.ask)+' + '+money(p.fee)+' fee = '+money(p.cost)+'. <a href="trades.html#booking_id='+(p.cycle===19?'3154':'3205')+'">View booking →</a></li>').join('')||'<li>No fills yet.</li>';
+    const q=[[19,'5:54 PM','30°F','18.7%','31¢','0.5','Too little size'],[170,'8:27 PM','30°F','18.7%','25¢','10','Too expensive'],[171,'8:58 PM','28°F','37.2%','22¢','36','Bought 10']];
+    $('quotes').innerHTML=n===18?'<p>No order evaluation while paused.</p>':'<p>Daily low of 27–28°F · Simulated YES offers at each decision on December 16.</p><div class="scroll"><table><thead><tr>'+['Time CT','Forecast','Model chance','Offer','Available','Decision'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+q.filter(v=>v[0]<=n).map(v=>'<tr>'+v.slice(1).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+    set('checks','Cycle '+n+' · Midway (KMDW) station check passed. The forecast included all 24 hours of December 17. The latest station reading was '+$('obs').textContent+' CT on '+(n===399?'December 17.':'December 16.'));
+    set('audit',count.toLocaleString('en-US')+' events processed · 0 reconciliation differences');
+  }
+  buttons.forEach(b=>b.onclick=()=>draw(+b.dataset.cycle));
+  select.onchange=()=>draw(+select.value);
+  draw(19);
+})();
+</script>

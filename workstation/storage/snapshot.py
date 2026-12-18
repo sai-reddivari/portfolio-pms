@@ -51,7 +51,7 @@ def main():
                 defs, expressions = [], []
                 for col, typ, required in columns:
                     integer = typ in ('integer','bigint','smallint')
-                    if not integer and typ not in ('text','date','timestamp with time zone','numeric','jsonb','boolean','double precision','time without time zone','interval','timestamp without time zone','character varying'):
+                    if not integer and typ not in ('text','date','timestamp with time zone','numeric','jsonb','boolean','double precision','time without time zone','interval','timestamp without time zone','character varying','bigint[]'):
                         raise ValueError(f'Unhandled type {typ} in {schema}.{relation}.{col}')
                     defs.append(quote(col) + (' INTEGER' if integer else ' TEXT') + (' NOT NULL' if required else ''))
                     expr = sql.Identifier(col)

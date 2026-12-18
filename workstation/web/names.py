@@ -1,7 +1,7 @@
 """Portfolio display labels keyed by the names carried in booked records."""
 SAIX = "SAIX Index Tracker"
 INSTITUTIONAL = "Multi-Strategy Allocation Fund"
-RETAIL = "Event Markets Trading Book"
+RETAIL = "Event Contracts and Perps Trading Book"
 FX = "USD/JPY Upside Strategy"
 
 LABELS = {

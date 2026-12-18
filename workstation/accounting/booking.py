@@ -122,7 +122,8 @@ def book_binary_fill(db, portfolio_id, account_id, sleeve_id, instrument_id, tic
                 (closing_fill_id,opening_fill_id,quantity,released_basis) VALUES (%s,%s,%s,%s)""", matches)
             cur.executemany("""INSERT INTO paper_book.cash_entry(booking_id,kind,amount) VALUES (%s,%s,%s)""",
                             [(booking_id, "PRINCIPAL", principal), (booking_id, "FEE", -fee)])
-        request_history(db,instrument_id,event_date)
+        if source != 'KALSHI_PAPER_SETTLEMENT':
+            request_history(db,instrument_id,event_date)
         return booking_id
 
 

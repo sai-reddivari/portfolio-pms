@@ -66,7 +66,13 @@ def related(path,opts):
     return "<p>"+link(path+".json","JSON",**opts)+"</p>"
 
 
-def securities_html(r):
+def securities_html(r, offline=False):
+    if offline:
+        fields = ("provider_symbol", "name", "instrument_type", "instrument_subtype", "exchange", "base_currency", "quote_currency")
+        rows = ([e(display(security[key])) for key in fields] for security in r["securities"])
+        body = f'<h1>Security Master</h1><p>{len(r["securities"])} instruments in this edition.</p>'
+        body += grid(["Ticker", "Name", "Type", "Subtype", "Exchange", "Base", "Quote"], rows)
+        return page("Security Master", body, offline=True)
     body="<h1>Security master</h1>"+form("/securities",r)+f'<p>{len(r["securities"])} instruments</p>'
     def rows():
         for s in r["securities"]:

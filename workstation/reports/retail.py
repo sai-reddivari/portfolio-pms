@@ -23,7 +23,8 @@ def retail_report(db):
         ), cash_rows AS (
             SELECT booking_id,cash_entry_id,kind,amount::text,trade_date FROM activity
         ), fills AS (
-            SELECT f.booking_id,f.ticker,f.instrument_id,b.event_date AS trade_date,s.name AS sleeve,b.sleeve_id,f.action,f.outcome,
+            SELECT f.booking_id,f.ticker,f.instrument_id,b.event_date AS trade_date,s.name AS sleeve,b.sleeve_id,
+                   CASE WHEN b.source='KALSHI_PAPER_SETTLEMENT' THEN 'SETTLE' ELSE f.action END AS action,f.outcome,
                    f.quantity,f.price::text,f.fee::text,f.price_source,
                    c.amount::text AS principal,f.opening_outcome,f.opening_quantity,
                    (f.quantity-f.opening_quantity) AS closing_quantity,
@@ -98,7 +99,7 @@ def valued_retail(db):
                  k.mark,k.observed_at AS marked_at,k.mark_basis,COALESCE(u.funding,0) AS funding
                  FROM paper_book.perp_fill f JOIN paper_book.booking b USING(booking_id)
                  JOIN paper_book.account a USING(account_id) JOIN paper_book.sleeve s USING(sleeve_id)
-                 LEFT JOIN LATERAL (SELECT * FROM paper_market.perp_mark WHERE instrument_id=f.instrument_id
+                 LEFT JOIN LATERAL (SELECT * FROM paper_market.perp_mark WHERE instrument_id=f.instrument_id AND observed_at<=statement_timestamp()
                                     ORDER BY observed_at DESC LIMIT 1) k ON true
                  LEFT JOIN LATERAL (SELECT sum(amount) AS funding FROM paper_book.perp_funding
                                     WHERE opening_booking_id=f.booking_id) u ON true

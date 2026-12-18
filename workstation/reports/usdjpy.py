@@ -1,7 +1,9 @@
 """JPY cash accounting, USD trading attribution and portfolio currency translation."""
 from collections import defaultdict
+from datetime import UTC, datetime
 from decimal import Decimal
 
+from ..accounting.fx_monitor import assess
 from ..accounting.strategy import FX_PORTFOLIO
 from .usdjpy_research import model_research
 from .positions_common import report_date,rows,table_exists
@@ -84,6 +86,7 @@ def report(db):
         live=dict(live,base_units_usd=units,fill_count=count,as_of=day,mark_session=latest_session,
                   mark=latest_fix,nav_usd=live['cash_jpy']/latest_fix+units if latest_fix else None)
     return dict(meta,ready=True,research=model_research(),historical=history,forward=live,trips=trips,
+                observation=assess(db,datetime.now(UTC)),
                 monthly=[dict(month=month,**item) for month,item in sorted(monthly.items())])
 
 

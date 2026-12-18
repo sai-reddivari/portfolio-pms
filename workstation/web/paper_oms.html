@@ -1,0 +1,30 @@
+<div class="oms">
+<header><div><strong class="kicker">Trading desk &nbsp; / &nbsp; MES · March 2027</strong>
+<h1>Paper OMS</h1></div><button class="sub" id="clearBook">Reset session</button></header>
+<p class="muted">Micro E-mini S&amp;P 500 futures · One simulated account · No broker connection or portfolio postings</p>
+<div id="summary" aria-live="polite"></div>
+<div class="workspace">
+<section><h2>Order ticket</h2>
+<form id="entry"><label>Side<select id="side"><option value="1">Buy</option><option value="-1">Sell</option></select></label>
+<label>Total contracts<input id="qty" type="number" value="3" min="1" max="5" required></label>
+<label class="across">Limit price<input id="price" type="number" min="5500" max="6500" value="6000.00" step=".25" required></label>
+<label>Stop · ticks<input id="stop" type="number" min="1" max="80" value="8" required></label>
+<label>Target · ticks<input id="target" type="number" min="1" max="80" value="16" required></label>
+<div class="across" id="preview"></div>
+<button class="across" id="send">Submit paper order</button>
+</form>
+<p class="muted" id="limits">5 contracts maximum · $100 planned stop limit. A simulated stop fills at its trigger. Actual losses could be larger.</p>
+</section>
+<div class="right">
+<section id="controls"></section>
+<section><h2>Orders &amp; exits</h2><div id="orders"></div></section>
+</div></div>
+<p role="alert" id="issue"></p>
+<section><header><h2>Account history</h2><button id="review" class="sub">Replay my orders</button></header>
+<div id="timeline"></div></section>
+<p class="muted" id="persistence"></p>
+<details><summary>How the simulator works</summary>
+<p>One entry at a time. The simulated venue fills at the limit when you direct it to. Each tick is 0.25 points or $1.25 per contract. The stop and target are alternative exits for the same contracts. The simulator cancels the other exit when one fills. No fees, margin model or live prices.</p>
+<p>In the late fill example, the broker confirms the fill before the exit service reports the new quantity. The desk can verify the position while some exits are still unconfirmed. The phone only has its last snapshot until it reconnects. The exercise keeps both views in this tab.</p></details>
+<p>Explore more examples in <a href="{{recovery}}">Order Recovery →</a></p>
+<noscript>Enable JavaScript to run the paper desk.</noscript></div>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order Recovery · SaiFi Investment Lab</title>
+<style>{{style}}</style></head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="{{home}}" aria-label="Back to SaiFi Investment Lab"><svg width="31" height="31" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 11 16 4 29 11 16 18Z" fill="#d2dfff"/><path d="m3 17 13 7 13-7" stroke="#b6a0f7" stroke-width="3"/><path d="m3 23 13 7 13-7" stroke="#f4bce2" stroke-width="3"/></svg>SaiFi <span>Investment Lab</span></a>
+<a href="{{home}}" class="return">← Workbench</a><span class="paper">Paper simulation</span></div></header>
+<main class="wrap">
+<div class="intro"><div><div class="eyebrow">Trading desk</div><h1>Order Recovery</h1></div>
+<div id="views" class="switch" role="group" aria-label="Simulated view"></div></div>
+<section class="controls" aria-label="Scenario controls"><label>Scenario
+<select id="scenario">
+<option value="race">Fill during cancellation</option><option value="cancel">Cancellation succeeds</option>
+<option value="buy">Buy stop fills first</option><option value="close">Close the position</option>
+<option value="gap">Missing route evidence</option><option value="partial">Cancel five, filled four</option>
+</select></label><div class="playback">
+<button data-act="reset">Reset</button><button data-act="back" aria-label="Previous event">←</button>
+<button data-act="play" id="play">▶ Replay</button><button data-act="next" class="primary">Next event →</button></div>
+<div id="progress" aria-label="Replay sequence"></div>
+</section>
+<div id="display"></div>
+<details class="explain"><summary>How this simulated route works</summary>
+<p>All orders, prices and timestamps are illustrative. The phone and support desk are different views of one in-browser replay. No orders leave this page. Reloading resets the exercise.</p>
+<p>On SIM-MES-01, each entry has its own server-managed stop and target. A fill requests cancellation of its paired order. Canceling one leg manually leaves the other active. A stop can execute away from its trigger price. Close requests cancellation of all orders for this account and contract before offsetting the position. A different platform or connection can behave differently.</p>
+<p>Micro E-mini S&amp;P 500 · CME · March 2027 · $5 per index point · 0.25 point per tick ($1.25). The examples show a single next fill. Multiple orders may execute. The desk explanation uses scripted evidence and requires review.</p></details>
+</main>
+<dialog id="modal" aria-labelledby="dialog-title"></dialog>
+<div id="announce" role="status" class="sr"></div>
+<script type="application/json" id="payload">{{data}}</script><script>{{script}}</script>
+</body></html>

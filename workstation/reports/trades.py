@@ -24,7 +24,9 @@ def report(db, params=None):
     for r in data:
         r['instrument_type'] = listed_type(r['instrument_subtype'])
     data += rows(db,columns+"""i.ticker AS symbol,i.title AS name,'KALSHI_BINARY' AS instrument_subtype,
-                'EVENT_CONTRACT' AS instrument_type,f.action,f.outcome,f.quantity,
+                'EVENT_CONTRACT' AS instrument_type,
+                CASE WHEN b.source='KALSHI_PAPER_SETTLEMENT' THEN 'SETTLE' ELSE f.action END AS action,
+                f.outcome,f.quantity,
                 CASE WHEN f.opening_outcome='YES' THEN f.quantity ELSE -f.quantity END AS signed_quantity"""
                  +base.format(fill='paper_book.binary_fill',instrument='paper_market.instrument'),(start,end))
     if table_exists(db,"paper_book.perp_fill"):

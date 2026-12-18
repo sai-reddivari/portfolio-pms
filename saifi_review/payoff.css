@@ -1,0 +1,19 @@
+.pd .payoff h2{margin:.4rem 0}
+.payoff .pay-layout{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(236px,1fr);gap:1.45rem;margin:.8rem 0 1.1rem;align-items:center}
+.pay-figure svg{display:block;width:100%;font-variant-numeric:tabular-nums}
+.pd .payoff label,.pay-row div,.pay-row span{display:flex;align-items:baseline;justify-content:space-between;gap:.4rem}
+.pd .payoff label{flex-direction:row;margin-top:.6rem;color:#254475;font-size:1rem}
+.payoff output{font-weight:700;font-size:1.17rem}
+.pd .payoff input[type=range]{display:block;width:100%;height:24px;min-width:0;accent-color:#2554a2;padding:0;cursor:pointer}
+.pay-sizes{display:grid;gap:.7rem}
+.pay-row{border-left:4px solid var(--color);background:#f5f8fd;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+.pay-row div{color:var(--color)}
+.pay-row strong{font-size:1.18rem}
+.pay-row span{font-size:.88rem;margin:.18rem 0}
+.pay-row small{font-size:.84rem;font-weight:600}
+.pay-row .fit{color:#006b58}.pay-row .miss{color:#954015}
+.pd #limitsForm{display:flex;flex-wrap:wrap;align-items:end;gap:.7rem}.pd #limitsForm label{flex:1 1 9.5rem;min-width:0}
+.pd #limitsForm input{width:100%}
+.pd .hedge-run{border-left:4px solid #546bb0}
+@media(max-width:990px){.payoff .pay-layout{grid-template-columns:1fr;gap:.8rem}.pay-sizes{gap:.45rem}}
+.pay-position{background:#e9f1fc;color:#214576;font-weight:600;border-radius:.35rem;padding:.55rem .8rem}

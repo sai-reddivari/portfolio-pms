@@ -10,7 +10,9 @@ from . import factor_risk as factor_view, usdjpy as fx_view
 from . import portfolio_comparison as performance_view
 from .decision_support import algorithm_html, hedge_html
 from .institutional import institutional_html
-from . import guide, cash, book, fx_research, trade_lab
+from ..reports.reference import securities
+from .reference import securities_html
+from . import technical_guide, guide, cash, book, fx_research, trade_lab, paper_oms
 from .benchmark import registry_html
 from ..reports.cash import report as cash_report
 from ..reports.benchmark_registry import benchmarks
@@ -21,11 +23,16 @@ from .views import retail_html, saix_html
 
 
 def export_demo(db, path):
+    from .order_recovery import render as recovery
     path=Path(path)
     full=saix_report(db,"full-replication")
     cash_first=saix_report(db,"cash-first")
     algorithms=decision_support.algorithms(db)
     reports={
+        "order-recovery.html":recovery(offline=True),
+        "paper-oms.html":paper_oms.render(offline=True),
+        "technical-guide.html":technical_guide.render(offline=True),
+        "securities.html":securities_html(securities(db),offline=True),
         "index.html":guide.render(offline=True),
         "trade-lab.html":trade_lab.render(offline=True),
         "cash.html":cash.render(cash_report(db),offline=True),
@@ -53,6 +60,7 @@ def export_demo(db, path):
         with ZipFile(stage,"w",compression=ZIP_DEFLATED) as archive:
             for filename,report in reports.items():
                 archive.writestr(filename,report)
+            archive.write(Path(__file__).with_name("technical-guide.pdf"), "technical-guide.pdf")
             papers=Path(__file__).parents[1]/"research"/"usdjpy_machinelearning_research"
             for filename,member in (("usdjpy_research.pdf","research-report.pdf"),
                                     ("usdjpy_technical_appendix.pdf","technical-appendix.pdf")):

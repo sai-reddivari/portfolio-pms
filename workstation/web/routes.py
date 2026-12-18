@@ -20,7 +20,8 @@ from .reference import dispatch as reference_page
 from ..reports import decision_support, factor_risk, usdjpy
 from . import factor_risk as factor_view, usdjpy as fx_view
 from .decision_support import algorithm_html, hedge_html
-from . import book, guide, cash, fx_research
+from pathlib import Path
+from . import technical_guide, book, guide, cash, fx_research
 from ..reports.cash import report as cash_report
 from ..reports import portfolio_comparison
 from . import portfolio_comparison as performance_view
@@ -36,21 +37,22 @@ def reading(dsn):
 
 
 def saix_report(db, policy):
-    if policy == "cash-first":
-        return run_replay(policy=policy)
-    if policy != "full-replication":
+    from ..reports.saix_book import booked_cutoff, booked_report
+
+    if policy not in {"cash-first", "full-replication"}:
         raise ValueError("Unknown SAIX policy")
-    exists = db.execute("SELECT to_regclass('paper_book.saix_run')").fetchone()[0]
-    if exists:
-        from ..reports.saix_book import booked_report
-        try:
+    try:
+        if policy == "cash-first":
+            cutoff = booked_cutoff(db)
+        else:
             result = booked_report(db)
-            result["position_metrics"] = position_report(db,{"date":result["snapshots"][-1]["date"],
-                                            "portfolio_id":result["booking_portfolio_id"]})["positions"]
-            return result
-        except LookupError:
-            pass
-    return run_replay(policy=policy)
+    except LookupError:
+        return run_replay(policy=policy)
+    if policy == "cash-first":
+        return run_replay(end=cutoff, policy=policy)
+    result["position_metrics"] = position_report(db, {"date": result["snapshots"][-1]["date"],
+                                                     "portfolio_id": result["booking_portfolio_id"]})["positions"]
+    return result
 
 
 def institutional_report(db, as_of=None):
@@ -108,9 +110,50 @@ def application(dsn, *, benchmark_home=False):
             elif route == BASE or (path == "/" and benchmark_home):
                 data = get_report(dsn, query)
                 content = data if json_requested else render_report(data)
+            elif route == "/order-recovery":
+                from ..reports.order_recovery import report
+                from .order_recovery import render
+                params(query, [])
+                content = report() if json_requested else render()
+            elif path == "/paper-oms":
+                from .paper_oms import render
+                params(query, [])
+                content = render()
             elif path == "/trade-lab":
                 from .trade_lab import render
                 content = render()
+            elif route == "/investment-team":
+                from ..storage import pm_registry
+                from .investment_team import render
+                with reading(dsn) as db:
+                    data = pm_registry.report(db)
+                content = data if json_requested else render(data)
+            elif route == "/operations":
+                from ..operations import latest
+                from .operations import render as operations_view
+                params(query, [])
+                with reading(dsn) as db:
+                    data = latest(db)
+                content = data if json_requested else operations_view(data)
+            elif path == "/stream-audit.json":
+                from ..storage import ledger_stream, event_store
+                with reading(dsn) as db:
+                    content = {"ledger": ledger_stream.audit(db), "projection_breaks": event_store.reconcile(db)}
+            elif route == "/chicago":
+                selection = params(query, ["checkpoint"] if json_requested else []).get("checkpoint")
+                if json_requested:
+                    from ..weather_book import read_frame
+                    if selection and (not selection.isdecimal() or len(selection)>18):
+                        raise ValueError("Invalid Chicago checkpoint")
+                    with reading(dsn) as db:
+                        content = read_frame(db, int(selection) if selection else None)
+                else:
+                    content = Path(__file__).with_name("chicago.html").read_text()
+            elif path == "/technical-guide":
+                content = technical_guide.render()
+            elif path == "/technical-guide.pdf":
+                kind = "application/pdf"
+                content = Path(__file__).with_name("technical-guide.pdf").read_bytes()
             elif path == "/":
                 content=guide.render()
             elif route == "/cash":
@@ -196,7 +239,7 @@ def application(dsn, *, benchmark_home=False):
         if isinstance(content, dict):
             kind = "application/json; charset=utf-8"
             content = json.dumps(content, indent=2, default=str, allow_nan=False) + "\n"
-        data = content.encode()
+        data = content if isinstance(content, bytes) else content.encode()
         respond(status,[("Content-Type",kind),("Content-Length",str(len(data))),("Cache-Control","no-store"),
                         ("X-Content-Type-Options","nosniff")])
         return [b"" if environ["REQUEST_METHOD"]=="HEAD" else data]

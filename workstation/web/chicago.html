@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Chicago Temperature Monitor | SaiFi Investment Lab</title>
+<style>
+  :root {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #172644;
+    background: #f0f3fa;
+    font-synthesis: none;
+    --ink: #172644;
+    --muted: #53627d;
+    --line: #dbe2ef;
+    --surface: #fff;
+    --indigo: #4c53a0;
+    --blue: #e9f3fe;
+    --lilac: #efedff;
+    --live: #175743;
+    --live-bg: #e9f6ef;
+    --warn: #7b490d;
+    --warn-bg: #fff3dc;
+    --quiet: #4d5d77;
+    --quiet-bg: #eef1f7;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-width: 280px; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button, select { font: inherit; }
+  a { color: inherit; }
+  button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visible {
+    outline: 3px solid #6570cc;
+    outline-offset: 3px;
+  }
+  .frame { max-width: 1360px; width: calc(100% - 72px); margin-inline: auto; }
+  .masthead { background: #18284a; color: #f5f7ff; }
+  .masthead .frame { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 62px; }
+  .brand, .back { display: inline-flex; align-items: center; gap: 10px; }
+  .brand { font-size: .89rem; font-weight: 700; letter-spacing: .015em; }
+  .brand-mark {
+    display: grid;
+    place-content: center;
+    width: 29px;
+    height: 29px;
+    border: 1px solid #b7c8f9;
+    border-radius: 8px;
+    background: #334771;
+    color: #edf3ff;
+    font-size: .93rem;
+    font-weight: 750;
+  }
+  .back { font-size: .79rem; text-decoration: none; color: #dee7fb; }
+  .back:hover { text-decoration: underline; }
+  main { padding-block: 32px 26px; }
+  .hero, .panel, .weather-card {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 2px 8px #14264908;
+  }
+  .hero {
+    padding: 24px 27px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 17px 30px;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(105deg, #f5f9ff, #eeedff);
+  }
+  h1, h2, h3, h4, p { margin: 0; }
+  h1 { font-size: clamp(1.8rem, 3.8vw, 2.7rem); font-weight: 720; letter-spacing: -.045em; line-height: 1.08; }
+  h2 { font-size: 1.08rem; letter-spacing: -.015em; }
+  h3 { font-size: .92rem; }
+  .subtitle, .muted { color: var(--muted); }
+  .subtitle { margin-top: 8px; font-size: .87rem; line-height: 1.45; }
+  .hero-status { display: grid; gap: 6px; justify-items: end; }
+  .hero-status p { color: var(--muted); font-size: .76rem; font-variant-numeric: tabular-nums; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 4px 8px;
+    border-radius: 99px;
+    background: var(--quiet-bg);
+    color: var(--quiet);
+    font-size: .69rem;
+    line-height: 1.25;
+    font-weight: 690;
+    white-space: nowrap;
+  }
+  .badge[data-tone="good"] { background: var(--live-bg); color: var(--live); }
+  .badge[data-tone="replay"] { background: var(--lilac); color: #4b4090; }
+  .badge[data-tone="warn"] { background: var(--warn-bg); color: var(--warn); }
+  .badge[data-dot]::before { content: ""; width: .38rem; height: .38rem; border-radius: 50%; background: currentColor; }
+  .weather { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-top: 13px; }
+  .weather-card {
+    background: var(--surface);
+    padding: 14px 16px;
+    min-width: 0;
+  }
+  .weather-card:nth-child(1) { background: #f4f9ff; }
+  .weather-card:nth-child(2) { background: #f8f6ff; }
+  .weather-card header, .market-head, .ledger-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .eyebrow { color: var(--muted); font-size: .72rem; font-weight: 640; }
+  .reading {
+    margin-top: 5px;
+    font-size: clamp(1.3rem, 2.8vw, 1.85rem);
+    font-weight: 720;
+    line-height: 1.2;
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .reading small { font-size: .74rem; font-weight: 650; letter-spacing: 0; color: var(--muted); }
+  .weather-note { margin-top: 5px; color: var(--muted); font-size: .72rem; line-height: 1.45; }
+  .weather-link, .details-button {
+    border: none;
+    border-radius: 3px;
+    padding: 0;
+    background: transparent;
+    color: var(--indigo);
+    font-weight: 680;
+    text-align: left;
+    cursor: pointer;
+  }
+  .weather-link { margin-top: 6px; font-size: .71rem; }
+  .weather-link:hover, .details-button:hover { text-decoration: underline; }
+  .trading { margin-top: 13px; }
+  .trading-head {
+    padding: 15px 16px;
+    background: #f0f2ff;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px 22px;
+  }
+  .trading-head > div { min-width: 0; }
+  .trading-title, .replay-control, .trade-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 9px;
+  }
+  .trading-policy, .replay-note, .trade-reason {
+    color: var(--muted);
+    font-size: .77rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .trading-policy { margin-top: 6px; }
+  .trade-cash { margin-top: 7px; }
+  .trade-cash strong { font-size: .93rem; }
+  .replay-control { font-size: .75rem; font-weight: 680; }
+  .replay-control select {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 34px;
+    padding: 5px 8px;
+    border: 1px solid #c7cdee;
+    border-radius: 7px;
+    background-color: var(--surface);
+    color: var(--ink);
+  }
+  .replay-note { margin-top: 5px; }
+  .replay-note[data-error] { color: var(--warn); }
+  .trading-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trade-card { padding: 13px 16px; min-width: 0; }
+  .trade-card + .trade-card { border-left: 1px solid var(--line); }
+  .trade-heading { justify-content: space-between; }
+  .trade-reason { margin-block: 6px; }
+  .trade-contract { margin-top: 7px; font-size: .83rem; font-weight: 680; overflow-wrap: anywhere; }
+  .trade-position h4 { font-size: .75rem; }
+  .trade-position { border-top: 1px solid var(--line); margin-top: 11px; padding-top: 9px; }
+  .trade-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 10px;
+    margin: 8px 0 0;
+    font-size: .72rem;
+  }
+  .trade-facts dt { color: var(--muted); }
+  .trade-facts dd {
+    margin: 2px 0 0;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .trade-gain { color: var(--live); }
+  .trade-loss { color: #9b3342; }
+  .market-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 13px; }
+  .panel { background: var(--surface); overflow: hidden; min-width: 0; }
+  .market-head { padding: 13px 16px; min-height: 51px; background: var(--blue); }
+  .market-panel:nth-child(2) .market-head { background: var(--lilac); }
+  .market-head p { color: var(--muted); font-size: .7rem; margin-top: 2px; }
+  .market-heading { display: flex; align-items: baseline; column-gap: 8px; flex-wrap: wrap; }
+  .market-count { font-weight: 680; }
+  table { width: 100%; border-collapse: collapse; font-size: .79rem; }
+  th, td { padding: 8px 10px; border-top: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  th { color: var(--muted); background: #fbfcff; font-size: .68rem; font-weight: 680; white-space: nowrap; }
+  th:first-child, td:first-child { padding-left: 16px; }
+  th:last-child, td:last-child { padding-right: 16px; }
+  .number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .price { color: var(--ink); font-weight: 700; }
+  .symbol { display: block; margin-top: 2px; font-size: .64rem; color: var(--muted); overflow-wrap: anywhere; }
+  .state-cell { width: 1%; white-space: nowrap; }
+  .data-row { cursor: pointer; }
+  .data-row:hover, .data-row:focus-within { background: #f6f8ff; }
+  .empty { color: var(--muted); padding-block: 18px; line-height: 1.4; }
+  .ledger { margin-top: 13px; }
+  .ledger-head { padding: 13px 16px; }
+  .metrics { display: flex; flex-wrap: wrap; column-gap: 18px; row-gap: 4px; }
+  .metric { display: inline-flex; align-items: baseline; gap: 5px; color: var(--muted); font-size: .73rem; }
+  .metric strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .issues { padding: 0 16px 13px; color: var(--warn); font-size: .77rem; white-space: pre-line; overflow-wrap: anywhere; }
+  .issue-list { margin: 0; padding: 0 16px 13px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .issue-list button { font-size: .74rem; }
+  .disclosure { border-top: 1px solid var(--line); }
+  .disclosure summary { padding: 11px 16px; color: var(--indigo); font-size: .77rem; font-weight: 680; cursor: pointer; }
+  .log-scroll { overflow-x: auto; }
+  .log-table td { overflow-wrap: anywhere; }
+  footer {
+    padding: 12px 2px 0;
+    color: var(--muted);
+    font-size: .73rem;
+    line-height: 1.45;
+  }
+  dialog {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    color: var(--ink);
+    width: min(620px, calc(100% - 24px));
+    max-height: min(85vh, 740px);
+    padding: 0;
+    box-shadow: 0 16px 80px #17264455;
+  }
+  dialog::backdrop { background: #17264477; }
+  .dialog-head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 15px 20px;
+    background: #eeedff;
+    border-bottom: 1px solid var(--line);
+  }
+  .dialog-head h2 { overflow-wrap: anywhere; }
+  .close-button {
+    cursor: pointer;
+    border: 1px solid #c7cdee;
+    color: var(--ink);
+    border-radius: 8px;
+    background: #fff;
+    padding: 5px 9px;
+    font-size: .76rem;
+  }
+  .dialog-content { padding: 16px 20px 19px; }
+  .detail-grid { margin: 0; display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr); gap: 8px 12px; font-size: .82rem; }
+  .detail-grid dt { color: var(--muted); }
+  .detail-grid dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .rule-detail { border-top: 1px solid var(--line); margin-top: 15px; padding-top: 13px; }
+  .rule-detail p { margin-top: 6px; color: var(--muted); font-size: .82rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (max-width: 920px) {
+    .frame { width: calc(100% - 36px); }
+    th, td { padding-inline: 6px; }
+    th:first-child, td:first-child { padding-left: 11px; }
+    th:last-child, td:last-child { padding-right: 11px; }
+  }
+  @media (max-width: 740px) {
+    main { padding-top: 18px; }
+    .hero { padding: 17px; }
+    .hero-status { justify-items: start; }
+    .market-grid, .trading-grid { grid-template-columns: minmax(0, 1fr); }
+    .trade-card + .trade-card { border-left: 0; border-top: 1px solid var(--line); }
+    .weather { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .weather-card:last-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 425px) {
+    .frame { width: calc(100% - 20px); }
+    .masthead .frame { min-height: 52px; }
+    .brand { font-size: .78rem; gap: 6px; }
+    .back { font-size: .71rem; gap: 5px; }
+    .weather-card { padding: 10px; }
+    .trading-head, .trade-card { padding-inline: 12px; }
+    th, td { padding-inline: 4px; }
+    .state-cell .badge { padding-inline: 5px; }
+    .symbol { font-size: .59rem; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="frame">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">S</span>SaiFi Investment Lab</div>
+    <a class="back" href="/"><span aria-hidden="true">←</span> Workstation</a>
+  </div>
+</header>
+<main class="frame">
+  <header class="hero">
+    <div>
+      <h1>Chicago Temperature Monitor</h1>
+      <p class="subtitle"><span id="session">Chicago Midway</span> · Kalshi daily high and low markets</p>
+    </div>
+    <div class="hero-status">
+      <span id="connection" class="badge" data-dot role="status">Connecting</span>
+      <p id="last-poll">Waiting for the first poll</p>
+      <p id="interval">Page refresh 12s · Source poll 60s</p>
+    </div>
+  </header>
+
+  <section class="weather" aria-label="Weather and settlement">
+    <article class="weather-card">
+      <header><h2>KMDW observation</h2><span id="station-status" class="badge" data-dot>Waiting</span></header>
+      <p id="station-reading" class="reading">—</p>
+      <p id="station-note" class="weather-note">NWS station observation</p>
+      <button type="button" class="weather-link" id="station-details" hidden>Observation details</button>
+    </article>
+    <article class="weather-card">
+      <header><h2>NWS forecast</h2><span id="forecast-status" class="badge" data-dot>Waiting</span></header>
+      <p id="forecast-reading" class="reading">—</p>
+      <p id="forecast-note" class="weather-note">Hourly outlook for the Chicago session</p>
+      <button type="button" class="weather-link" id="forecast-details" hidden>Forecast details</button>
+    </article>
+    <article class="weather-card">
+      <header><h2>Settlement source</h2></header>
+      <p class="reading">CLIMDW</p>
+      <p class="weather-note">Kalshi uses the CLIMDW daily climate report via The Weather Company. Observations and forecasts are intraday reference data.</p>
+    </article>
+  </section>
+
+  <section class="panel trading" aria-labelledby="trading-title">
+    <header class="trading-head">
+      <div>
+        <div class="trading-title">
+          <h2 id="trading-title">Chicago paper trading</h2>
+          <span class="badge" data-tone="replay">Paper only</span>
+          <span id="trading-status" class="badge">Waiting</span>
+        </div>
+        <p class="trading-policy">One entry each for the high and low. Limits include fees. Marks use the midpoint.</p>
+        <p id="trading-policy" class="trading-policy" hidden></p>
+        <span class="metric trade-cash">Retail binary cash <strong id="trading-cash">—</strong></span>
+      </div>
+      <div>
+        <div class="replay-control">
+          <label for="replay-checkpoint">View cycle</label>
+          <select id="replay-checkpoint" disabled>
+            <option value="">Latest cycle</option>
+          </select>
+        </div>
+        <p class="replay-note" id="replay-note" role="status">Waiting for the latest cycle.</p>
+      </div>
+    </header>
+    <div id="trading-sides" class="trading-grid">
+      <article class="trade-card"><h3>Daily high</h3><p class="trade-reason">Waiting for a paper decision.</p></article>
+      <article class="trade-card"><h3>Daily low</h3><p class="trade-reason">Waiting for a paper decision.</p></article>
+    </div>
+  </section>
+
+  <section class="market-grid" aria-label="Kalshi market quotes">
+    <article class="panel market-panel">
+      <header class="market-head">
+        <div class="market-heading"><h2 id="high-title">Daily high</h2><p class="market-count" id="high-count"></p></div>
+        <span id="high-status" class="badge" data-dot>Waiting</span>
+      </header>
+      <table aria-labelledby="high-title">
+        <thead><tr><th scope="col">Market</th><th scope="col" class="number">YES bid</th><th scope="col" class="number" aria-label="Bid size">Size</th><th scope="col" class="number">YES ask</th><th scope="col" class="number" aria-label="Ask size">Size</th><th scope="col">Status</th></tr></thead>
+        <tbody id="high-rows"><tr><td colspan="6" class="empty">Waiting for market quotes.</td></tr></tbody>
+      </table>
+    </article>
+    <article class="panel market-panel">
+      <header class="market-head">
+        <div class="market-heading"><h2 id="low-title">Daily low</h2><p class="market-count" id="low-count"></p></div>
+        <span id="low-status" class="badge" data-dot>Waiting</span>
+      </header>
+      <table aria-labelledby="low-title">
+        <thead><tr><th scope="col">Market</th><th scope="col" class="number">YES bid</th><th scope="col" class="number" aria-label="Bid size">Size</th><th scope="col" class="number">YES ask</th><th scope="col" class="number" aria-label="Ask size">Size</th><th scope="col">Status</th></tr></thead>
+        <tbody id="low-rows"><tr><td colspan="6" class="empty">Waiting for market quotes.</td></tr></tbody>
+      </table>
+    </article>
+  </section>
+
+  <section class="panel ledger" aria-labelledby="ledger-title">
+    <header class="ledger-head">
+      <h2 id="ledger-title">Event ledger</h2>
+      <div class="metrics">
+        <span class="metric">Checkpoint <strong id="checkpoint">—</strong></span>
+        <span class="metric">Watermark <strong id="watermark">—</strong></span>
+        <span class="metric">Total events <strong id="events-total">—</strong></span>
+      </div>
+      <span id="ledger-status" class="badge" data-dot>Waiting</span>
+    </header>
+    <p class="weather-note" id="coverage"></p>
+    <p id="breaks" class="issues" hidden></p>
+    <div id="source-issues" class="issue-list" hidden></div>
+    <details class="disclosure">
+      <summary>Event details <span id="event-count"></span></summary>
+      <div class="log-scroll">
+        <table class="log-table" aria-label="Latest event per stream key">
+          <thead><tr><th scope="col">Event</th><th scope="col">Source</th><th scope="col" class="number">Sequence</th><th scope="col">Received</th></tr></thead>
+          <tbody id="event-rows"><tr><td colspan="4" class="empty">Waiting for events.</td></tr></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+  <footer>Paper execution only · Times shown in Chicago local time · Contract prices in cents and sizes in contracts</footer>
+</main>
+
+<dialog id="event-dialog" aria-labelledby="dialog-title">
+  <header class="dialog-head">
+    <h2 id="dialog-title">Event details</h2>
+    <form method="dialog"><button class="close-button" type="submit" autofocus>Close</button></form>
+  </header>
+  <div class="dialog-content">
+    <dl class="detail-grid" id="dialog-events"></dl>
+    <div class="rule-detail" id="dialog-note" hidden>
+      <h3 id="dialog-note-title"></h3>
+      <p id="dialog-note-body"></p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const byId = id => document.getElementById(id);
+  const sources = {
+    kalshi_high: 'Kalshi daily high',
+    kalshi_low: 'Kalshi daily low',
+    nws_station: 'NWS KMDW station',
+    nws_hourly: 'NWS hourly forecast'
+  };
+  const dateTime = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric',
+    minute: '2-digit', second: '2-digit', timeZoneName: 'short'
+  });
+  const timeOnly = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+  });
+  const sessionDate = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+  });
+  const decimals = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+  const priceDecimals = new Intl.NumberFormat('en-US', {maximumFractionDigits: 4});
+  const dollars = new Intl.NumberFormat('en-US', {
+    style: 'currency', currency: 'USD', maximumFractionDigits: 4
+  });
+  const signedDollars = new Intl.NumberFormat('en-US', {
+    style: 'currency', currency: 'USD', maximumFractionDigits: 4, signDisplay: 'exceptZero'
+  });
+  const percent = new Intl.NumberFormat('en-US', {style: 'percent', maximumFractionDigits: 1});
+  const dialog = byId('event-dialog');
+  const replaySelect = byId('replay-checkpoint');
+  const embeddedReplay = window.chicagoReplay || null;
+  const refreshSeconds = 12;
+  const stalePollMillis = 150000;
+  let snapshot = null;
+  let selectedCheckpoint = null;
+  let shownCheckpoint = null;
+  let replayKey = null;
+  let connected = false;
+  let request = null;
+  let requestError = false;
+  let timer;
+  let opener;
+
+  function numeric(value) {
+    return (typeof value === 'number' || (typeof value === 'string' && value.trim())) &&
+      Number.isFinite(Number(value)) ? Number(value) : null;
+  }
+
+  function parsedTime(value) {
+    return typeof value === 'string' && value ? Date.parse(value) : NaN;
+  }
+
+  function formatTime(value, formatter = dateTime) {
+    const stamp = parsedTime(value);
+    return Number.isFinite(stamp) ? formatter.format(stamp) : 'Unknown';
+  }
+
+  function displayNumber(value) {
+    const result = numeric(value);
+    return result === null ? '—' : decimals.format(result);
+  }
+
+  function price(value) {
+    const result = numeric(value);
+    return result === null ? '—' : priceDecimals.format(result * 100) + '¢';
+  }
+
+  function temperature(value) {
+    const result = numeric(value);
+    return result === null ? '—' : decimals.format(result) + '°';
+  }
+
+  function element(tag, content, className) {
+    const node = document.createElement(tag);
+    if (content !== null && content !== undefined) node.textContent = content;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function setBadge(node, label, tone = '') {
+    if (node.textContent !== label) node.textContent = label;
+    if (node.dataset.tone !== tone) node.dataset.tone = tone;
+  }
+
+  function sourceName(source) {
+    return Object.hasOwn(sources, source) ? sources[source] : (source || 'Unknown');
+  }
+
+  function describe(value) {
+    if (Array.isArray(value)) return value.map(describe).filter(Boolean).join('\n');
+    if (value && typeof value === 'object') return Object.entries(value)
+      .map(([key, item]) => key + ': ' + describe(item)).join('\n');
+    return value == null ? '' : String(value);
+  }
+
+  function quoteLabel(event) {
+    return event.payload?.label || event.key || 'Market';
+  }
+
+  function eventTitle(event) {
+    if (event.kind === 'quote') return quoteLabel(event);
+    if (event.kind === 'observation') return 'KMDW observation';
+    if (event.kind === 'forecast') return 'NWS hourly forecast';
+    if (event.kind === 'health') return 'Source issue · ' + sourceName(event.source);
+    return event.key || event.kind || 'Event';
+  }
+
+  function showEvent(event, button) {
+    const payload = event.payload || {};
+    const rows = [
+      ['Source', sourceName(event.source)],
+      ['Stream key', event.key],
+      ['Chicago session', event.session],
+      ['Event time', formatTime(event.event_at)],
+      ['Received time', formatTime(event.received_at)],
+      ['DB recorded time', formatTime(event.recorded_at)],
+      ['Event sequence', event.seq],
+      ['Source ID', event.source_id]
+    ];
+    let noteTitle = '';
+    let noteBody = '';
+    if (event.kind === 'quote') {
+      rows.push(
+        ['Market status', payload.status],
+        ['Market closes', formatTime(payload.close_time)],
+        ['YES bid and size', price(payload.bid) + ' · ' + displayNumber(payload.bid_size)],
+        ['YES ask and size', price(payload.ask) + ' · ' + displayNumber(payload.ask_size)]
+      );
+      noteTitle = 'Settlement rules';
+      noteBody = describe(payload.rules) || 'Rules unavailable in this snapshot.';
+    } else if (event.kind === 'observation') {
+      rows.push(['Observed temperature', temperature(payload.temp_f)]);
+    } else if (event.kind === 'forecast') {
+      rows.push(['Forecast high', temperature(payload.high_f)], ['Forecast low', temperature(payload.low_f)]);
+      const hours = Array.isArray(payload.hours) ? payload.hours.length : numeric(payload.hours);
+      if (hours !== null) rows.push(['Forecast hours', hours]);
+    } else if (event.kind === 'health') {
+      noteTitle = 'Source issue';
+      noteBody = describe(payload.error) || 'No additional source details were supplied.';
+    }
+    byId('dialog-title').textContent = eventTitle(event);
+    byId('dialog-events').replaceChildren(...rows.flatMap(([name, value]) => [
+      element('dt', name), element('dd', value ?? 'Unknown')
+    ]));
+    byId('dialog-note').hidden = !noteTitle;
+    byId('dialog-note-title').textContent = noteTitle;
+    byId('dialog-note-body').textContent = noteBody;
+    opener = button;
+    if (!dialog.open) dialog.showModal();
+  }
+
+  dialog.addEventListener('close', () => {
+    if (opener?.isConnected) opener.focus();
+    else if (opener?.id) byId(opener.id)?.focus();
+    else if (opener?.dataset.eventKey) focusEvent(opener.dataset.eventKey);
+    opener = null;
+  });
+
+  function focusEvent(key) {
+    const buttons = document.querySelectorAll('button[data-event-key]');
+    Array.from(buttons).find(button => button.dataset.eventKey === key)?.focus({preventScroll: true});
+  }
+
+  function detailsButton(event, label = eventTitle(event), location = 'ledger') {
+    const button = element('button', label, 'details-button');
+    button.type = 'button';
+    button.dataset.eventKey = JSON.stringify([location, event.kind, event.source, event.key]);
+    button.addEventListener('click', () => showEvent(event, button));
+    return button;
+  }
+
+  function eventIsStale(event, now) {
+    const received = parsedTime(event.received_at);
+    const stamp = event.kind === 'quote' ? received : parsedTime(event.event_at);
+    const maxAge = {
+      observation: 90 * 60 * 1000,
+      forecast: 12 * 60 * 60 * 1000,
+      quote: stalePollMillis
+    }[event.kind];
+    return !Number.isFinite(now) || !Number.isFinite(stamp) || !Number.isFinite(received) ||
+      stamp > received || received > now || now - stamp > maxAge;
+  }
+
+  function sourceState(entries, issue, now, hasPayload, view) {
+    if (!entries.some(hasPayload)) return ['Unavailable', 'warn'];
+    if (!view.fresh || issue || !entries.some(event => hasPayload(event) && !eventIsStale(event, now))) {
+      return ['Stale', 'warn'];
+    }
+    return view.historical ? ['As of cycle', 'replay'] : ['Live', 'good'];
+  }
+
+  function configureDetails(id, event) {
+    const button = byId(id);
+    button.hidden = !event;
+    button.onclick = event ? () => showEvent(event, button) : null;
+  }
+
+  function renderWeather(events, health, now, view) {
+    const station = events.find(event => event.kind === 'observation' && event.source === 'nws_station');
+    const forecast = events.find(event => event.kind === 'forecast' && event.source === 'nws_hourly');
+    const observationIssue = health.get('nws_station');
+    const forecastIssue = health.get('nws_hourly');
+    const hasObservation = event => numeric(event.payload?.temp_f) !== null;
+    const hasForecast = event => numeric(event.payload?.high_f) !== null || numeric(event.payload?.low_f) !== null;
+    const measuredAt = formatTime(station?.event_at);
+    const forecastHours = forecast?.payload?.hours;
+    const hours = Array.isArray(forecastHours) ? forecastHours.length : numeric(forecastHours);
+    byId("forecast-note").textContent = hours === null ? "Hourly outlook unavailable" :
+      "Range across " + hours + " forecast hours for this session";
+    setBadge(byId('station-status'), ...sourceState(station ? [station] : [], observationIssue, now, hasObservation, view));
+    const forecastState = sourceState(forecast ? [forecast] : [], forecastIssue, now, hasForecast, view);
+    setBadge(byId('forecast-status'), ...forecastState);
+    byId('station-reading').textContent = temperature(station?.payload?.temp_f);
+    byId('station-note').textContent = station && measuredAt !== 'Unknown'
+      ? 'NWS station observation · ' + measuredAt
+      : 'NWS station observation';
+    const high = temperature(forecast?.payload?.high_f);
+    const low = temperature(forecast?.payload?.low_f);
+    if (high === '—' && low === '—') {
+      byId('forecast-reading').textContent = '—';
+    } else {
+      byId('forecast-reading').replaceChildren(
+        document.createTextNode(high + ' '), element('small', 'High'),
+        document.createTextNode(' / ' + low + ' '), element('small', 'Low')
+      );
+    }
+    if (forecast && forecast.payload?.full_session === false) {
+      byId('forecast-note').textContent = hours === null ? 'Partial outlook' :
+        'Partial outlook · ' + hours + ' hours remaining in the forecast';
+      if (forecastState[1] !== 'warn') setBadge(byId('forecast-status'), 'Partial', 'warn');
+    }
+    configureDetails('station-details', station || observationIssue);
+    configureDetails('forecast-details', forecast || forecastIssue);
+  }
+
+  function emptyRow(container, columns, label) {
+    const row = element('tr');
+    const cell = element('td', label, 'empty');
+    cell.colSpan = columns;
+    row.append(cell);
+    container.replaceChildren(row);
+  }
+
+  function renderMarkets(side, events, issue, now, view) {
+    const quotes = events.filter(event => event.kind === 'quote' && (event.payload?.side === side || event.source === 'kalshi_' + side));
+    const degrees = row => Number.parseFloat(row.payload?.label);
+    quotes.sort((a,b) => degrees(a) - degrees(b));
+    const tbody = byId(side + '-rows');
+    setBadge(byId(side + '-status'), ...sourceState(quotes, issue, now, () => true, view));
+    byId(side + '-count').textContent = quotes.length ? '· ' + quotes.length + (quotes.length === 1 ? ' market' : ' markets') : '';
+    if (!quotes.length) {
+      emptyRow(tbody, 6, issue ? 'The market source reported an issue.' : 'No quotes for this session.');
+      return;
+    }
+    tbody.replaceChildren(...quotes.map(event => {
+      const payload = event.payload || {};
+      const row = element('tr', null, 'data-row');
+      const market = element('td');
+      const button = detailsButton(event, eventTitle(event), 'market');
+      market.append(button);
+      if (event.key && event.key !== button.textContent) market.append(element('span', event.key, 'symbol'));
+      const stateCell = element('td', null, 'state-cell');
+      const state = element('span', null, 'badge');
+      if (!view.fresh || issue || eventIsStale(event, now)) setBadge(state, 'Stale', 'warn');
+      else if (payload.status) setBadge(state, String(payload.status));
+      else setBadge(state, 'Unknown');
+      stateCell.append(state);
+      row.append(
+        market,
+        element('td', price(payload.bid), 'number price'),
+        element('td', displayNumber(payload.bid_size), 'number'),
+        element('td', price(payload.ask), 'number price'),
+        element('td', displayNumber(payload.ask_size), 'number'),
+        stateCell
+      );
+      row.addEventListener('click', click => {
+        if (!click.target.closest('button')) showEvent(event, button);
+      });
+      return row;
+    }));
+  }
+
+  function renderLedger(data, events, health, view) {
+    for (const [id, key] of [['checkpoint', 'checkpoint'], ['watermark', 'watermark'], ['events-total', 'events_total']]) {
+      byId(id).textContent = displayNumber(data[key]);
+    }
+    const counts = data.ledger?.records;
+    byId("coverage").textContent = counts
+      ? [counts.booking + " bookings", counts.cash + " cash entries",
+         ["listed", "fx", "binary", "perp"].reduce((n,k) => n+(counts[k]||0),0) + " fills",
+         view.historical ? "Checked against the paper ledger at the saved cycle" : "Checked against the paper ledger at the last poll"].join(" · ") : "";
+    const breaks = Array.isArray(data.breaks) ? data.breaks : [];
+    const checkpoint = numeric(data.checkpoint);
+    const watermark = numeric(data.watermark);
+    const saved = numeric(data.checkpoint_watermark);
+    const lagging = saved !== null && watermark !== null && saved < watermark;
+    if (breaks.length) setBadge(byId('ledger-status'), breaks.length + (breaks.length === 1 ? ' break' : ' breaks'), 'warn');
+    else if (lagging) setBadge(byId('ledger-status'), 'Checkpoint behind', 'warn');
+    else if (checkpoint === null || watermark === null) setBadge(byId('ledger-status'), 'Unavailable', 'warn');
+    else if (view.historical) setBadge(byId('ledger-status'), 'Saved cycle', 'replay');
+    else if (!view.fresh) setBadge(byId('ledger-status'), 'Snapshot');
+    else setBadge(byId('ledger-status'), 'Healthy', 'good');
+    byId('breaks').hidden = !breaks.length;
+    byId('breaks').textContent = breaks.map(describe).join('\n');
+    const issues = byId('source-issues');
+    issues.hidden = !health.size;
+    issues.replaceChildren(...Array.from(health.values(), event =>
+      detailsButton(event, sourceName(event.source) + ' issue', 'issue')
+    ));
+    byId('event-count').textContent = events.length ? '(' + events.length + ')' : '';
+    const tbody = byId('event-rows');
+    if (!events.length) {
+      emptyRow(tbody, 4, 'No events for this session.');
+      return;
+    }
+    const sorted = [...events].sort((a, b) => (numeric(b.seq) ?? -1) - (numeric(a.seq) ?? -1));
+    tbody.replaceChildren(...sorted.map(event => {
+      const row = element('tr');
+      const cell = element('td');
+      cell.append(detailsButton(event));
+      row.append(
+        cell,
+        element('td', sourceName(event.source)),
+        element('td', displayNumber(event.seq), 'number'),
+        element('td', formatTime(event.received_at))
+      );
+      return row;
+    }));
+  }
+
+  function tradeFacts(facts) {
+    const list = element('dl', null, 'trade-facts');
+    for (const [label, value, tone] of facts) {
+      const pair = element('div');
+      pair.append(element('dt', label), element('dd', value, tone));
+      list.append(pair);
+    }
+    return list;
+  }
+
+  function money(value, formatter = dollars) {
+    const amount = numeric(value);
+    return amount === null ? '—' : formatter.format(amount);
+  }
+
+  function renderPosition(position) {
+    const holding = element('div', null, 'trade-position');
+    const pnl = numeric(position.pnl);
+    const tone = pnl > 0 ? 'trade-gain' : pnl < 0 ? 'trade-loss' : '';
+    holding.append(
+      element('h4', 'Paper position'),
+      element('p', [position.outcome, position.label || position.ticker].filter(Boolean).join(' · '), 'trade-contract'),
+      element('span', [position.ticker, 'Booking #' + position.booking_id].filter(Boolean).join(' · '), 'symbol'),
+      tradeFacts([
+        ['Entry', displayNumber(position.quantity) + (position.quantity === 1 ? ' contract at ' : ' contracts at ') + price(position.price)],
+        ['Cost with fees', money(position.cost)],
+        ['Fee', money(position.fee)],
+        ['Entry depth', displayNumber(position.depth) + ' contracts'],
+        ['Entry quote received', formatTime(position.observed_at)],
+        ['Entry checkpoint', displayNumber(position.checkpoint)],
+        ['Last mark', price(position.mark)],
+        ['Mark as of', formatTime(position.mark_at)],
+        ['P&L at mark', money(position.pnl, signedDollars), tone]
+      ])
+    );
+    if (position.reason) {
+      const model = numeric(position.probability);
+      const prefix = model === null ? '' : 'Model at entry · ' + percent.format(model) + ' for ' + position.outcome + '. ';
+      holding.append(element('p', prefix + position.reason, 'trade-reason'));
+    }
+    return holding;
+  }
+
+  function renderTrading(trading, events, now, view) {
+    const status = byId('trading-status');
+    const enabledLabel = view.historical ? 'Enabled at cycle' : view.fresh ? 'Enabled' : 'Previously enabled';
+    if (trading?.enabled === true) setBadge(status, enabledLabel);
+    else if (trading?.enabled === false) setBadge(status, 'Paused', 'warn');
+    else setBadge(status, 'Unavailable', 'warn');
+    byId('trading-cash').textContent = money(trading?.cash);
+    const policy = byId('trading-policy');
+    policy.textContent = typeof trading?.policy === 'string' ? trading.policy : '';
+    policy.hidden = !policy.textContent;
+    const decisions = Array.isArray(trading?.decisions) ? trading.decisions : [];
+    const positions = Array.isArray(trading?.positions) ? trading.positions : [];
+    const cards = ['high', 'low'].map(side => {
+      const decision = decisions.find(item => item?.side === side);
+      const holdings = positions.filter(item => item?.side === side);
+      const card = element('article', null, 'trade-card');
+      const heading = element('header', null, 'trade-heading');
+      const badge = element('span', null, 'badge');
+      setBadge(badge, decision?.status || 'No decision',
+        decision?.status === 'Filled' ? 'good' : decision?.status === 'Paused' ? 'warn' : '');
+      heading.append(element('h3', side === 'high' ? 'Daily high' : 'Daily low'), badge);
+      card.append(heading, element('p', decision?.reason || 'No paper decision was recorded for this cycle.', 'trade-reason'));
+      if (decision) {
+        const facts = [['Decision as of', formatTime(decision.at)]];
+        const probability = numeric(decision.probability);
+        if (probability !== null) facts.push(['Model probability', percent.format(probability)]);
+        if (decision.ticker) {
+          const label = decision.status === 'Filled' ? 'Filled contract' : 'Proposed contract';
+          facts.unshift([label, [decision.outcome, decision.ticker].filter(Boolean).join(' · ')]);
+          const quote = events.find(event => event.kind === 'quote' &&
+            (event.key === decision.ticker || event.payload?.ticker === decision.ticker));
+          const book = quote?.payload;
+          const quoteDepth = decision.outcome === 'YES' ? book?.ask_size :
+            decision.outcome === 'NO' ? book?.bid_size : null;
+          if (quote) {
+            const stale = !view.fresh || eventIsStale(quote, now);
+            facts.push([stale ? 'Stale book received' : 'Cycle book received', formatTime(quote.received_at)]);
+            if (numeric(quoteDepth) !== null) facts.push(['Cycle book depth', displayNumber(quoteDepth) + ' contracts']);
+          }
+        }
+        card.append(tradeFacts(facts));
+      }
+      if (holdings.length) card.append(...holdings.map(renderPosition));
+      else card.append(element('p', 'No paper position.', 'trade-position trade-reason'));
+      return card;
+    });
+    byId('trading-sides').replaceChildren(...cards);
+  }
+
+  function updateReplayOptions(data) {
+    if (!Array.isArray(data.replay)) return;
+    const cycles = data.replay.filter(cycle => Number.isSafeInteger(cycle?.checkpoint));
+    const key = JSON.stringify(cycles);
+    if (key !== replayKey) {
+      replayKey = key;
+      const latest = element('option', embeddedReplay ? 'Latest saved cycle' : 'Latest cycle');
+      latest.value = '';
+      const options = cycles.map(cycle => {
+        const option = element('option',
+          '#' + cycle.checkpoint + ' · ' + formatTime(cycle.at) + ' · ' + cycle.label);
+        option.value = String(cycle.checkpoint);
+        return option;
+      });
+      replaySelect.replaceChildren(latest, ...options);
+    }
+    replaySelect.value = selectedCheckpoint === null ? '' : String(selectedCheckpoint);
+    replaySelect.disabled = !cycles.length;
+  }
+
+  function renderReplayNote() {
+    const note = byId('replay-note');
+    const switching = !snapshot || selectedCheckpoint !== shownCheckpoint;
+    note.toggleAttribute('data-error', requestError);
+    if (requestError) {
+      note.textContent = (selectedCheckpoint === null ? 'Latest cycle unavailable.' : 'Saved cycle unavailable.') +
+        (snapshot ? ' Showing the previous view.' : '');
+    } else if (request && switching) {
+      note.textContent = selectedCheckpoint === null ? 'Loading latest cycle…' : 'Loading saved cycle…';
+    } else if (snapshot && (shownCheckpoint !== null || embeddedReplay)) {
+      note.textContent = 'Checkpoint #' + displayNumber(snapshot.checkpoint) + ' · ' +
+        formatTime(snapshot.as_of || snapshot.last_poll);
+    } else {
+      note.textContent = snapshot ? 'Updates automatically every ' + refreshSeconds + ' seconds.' : 'Waiting for the latest cycle.';
+    }
+  }
+
+  function render() {
+    renderReplayNote();
+    if (!snapshot) return;
+    const indicator = byId('connection');
+    const data = snapshot;
+    const focusedEvent = document.activeElement?.dataset.eventKey;
+    const historical = shownCheckpoint !== null || embeddedReplay !== null;
+    const asOf = data.as_of || data.last_poll;
+    const lastPoll = data.last_poll || data.as_of;
+    const pollTime = parsedTime(lastPoll);
+    const wallClock = Date.now();
+    const now = historical ? parsedTime(asOf) : wallClock;
+    const timely = Number.isFinite(pollTime) && pollTime <= wallClock && wallClock - pollTime <= stalePollMillis;
+    const view = {
+      historical,
+      fresh: historical ? Number.isFinite(now) : connected && navigator.onLine && timely
+    };
+    const sessionStamp = typeof data.session === 'string' ? parsedTime(data.session + 'T12:00:00-06:00') : NaN;
+    byId('session').textContent = Number.isFinite(sessionStamp) ? sessionDate.format(sessionStamp) + ' · Chicago Midway' : 'Chicago Midway';
+    const displayTime = formatTime(historical ? asOf : lastPoll);
+    byId('last-poll').textContent = (historical ? 'As of ' : 'Last poll ') + displayTime;
+    const suppliedInterval = numeric(data.interval_seconds);
+    const sourceInterval = suppliedInterval !== null && suppliedInterval >= 1 ? suppliedInterval : 60;
+    byId('interval').textContent = historical ? 'Saved data · Auto-refresh paused' :
+      'Page refresh ' + refreshSeconds + 's · Source poll ' + sourceInterval + 's';
+    const events = Array.isArray(data.events) ? data.events.filter(event => event && typeof event === 'object') : [];
+    const health = new Map();
+    for (const event of events) {
+      if (event.kind === 'health' && (numeric(event.seq) ?? -1) >= (numeric(health.get(event.source)?.seq) ?? -1)) {
+        health.set(event.source, event);
+      }
+    }
+    if (historical) setBadge(indicator, 'Saved replay', 'replay');
+    else if (!navigator.onLine) setBadge(indicator, 'Browser offline', 'warn');
+    else if (selectedCheckpoint !== null) setBadge(indicator, 'Latest snapshot', 'warn');
+    else if (!connected) setBadge(indicator, 'Feed unavailable', 'warn');
+    else if (!timely) setBadge(indicator, 'Poll stale', 'warn');
+    else if (health.size || data.breaks?.length) setBadge(indicator, 'Source issues', 'warn');
+    else setBadge(indicator, 'Live feed', 'good');
+
+    renderWeather(events, health, now, view);
+    renderTrading(data.trading, events, now, view);
+    renderMarkets('high', events, health.get('kalshi_high'), now, view);
+    renderMarkets('low', events, health.get('kalshi_low'), now, view);
+    renderLedger(data, events, health, view);
+    if (focusedEvent && !dialog.open) focusEvent(focusedEvent);
+  }
+
+  function renderWaitingError() {
+    const label = embeddedReplay ? 'Replay unavailable' : navigator.onLine ? 'Feed unavailable' : 'Browser offline';
+    setBadge(byId('connection'), label, 'warn');
+    byId('last-poll').textContent = 'No cycle loaded';
+    for (const id of ['station-status', 'forecast-status', 'high-status', 'low-status', 'ledger-status']) {
+      setBadge(byId(id), 'Unavailable', 'warn');
+    }
+    renderTrading(null, [], NaN, {fresh: false, historical: false});
+    for (const side of ['high', 'low']) emptyRow(byId(side + '-rows'), 6, 'No market data received.');
+    emptyRow(byId('event-rows'), 4, 'No events received.');
+    renderReplayNote();
+  }
+
+  async function loadCycle() {
+    const checkpoint = selectedCheckpoint;
+    if (request?.checkpoint === checkpoint) return;
+    clearTimeout(timer);
+    request?.controller.abort();
+    const controller = new AbortController();
+    const activeRequest = {checkpoint, controller};
+    request = activeRequest;
+    requestError = false;
+    if (checkpoint !== shownCheckpoint) connected = false;
+    if (snapshot && checkpoint !== shownCheckpoint) render();
+    else renderReplayNote();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      let data;
+      const expectedCheckpoint = embeddedReplay ? checkpoint ?? embeddedReplay.latest : checkpoint;
+      if (embeddedReplay) {
+        data = embeddedReplay.frames[expectedCheckpoint];
+      } else {
+        if (!navigator.onLine) throw new Error('Browser offline');
+        const url = checkpoint === null ? '/chicago.json' : '/chicago.json?checkpoint=' + checkpoint;
+        const response = await fetch(url, {cache: 'no-store', signal: controller.signal});
+        if (!response.ok) throw new Error('Cycle HTTP status ' + response.status);
+        data = await response.json();
+      }
+      if (request !== activeRequest) return;
+      if (!data || !Array.isArray(data.events) ||
+          (expectedCheckpoint !== null && numeric(data.checkpoint) !== expectedCheckpoint)) {
+        throw new Error('Invalid cycle');
+      }
+      snapshot = data;
+      shownCheckpoint = checkpoint;
+      connected = true;
+      if (checkpoint === null || replayKey === null) updateReplayOptions(data);
+    } catch {
+      if (request === activeRequest) {
+        requestError = true;
+        connected = false;
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (request === activeRequest) {
+        request = null;
+        if (snapshot) render();
+        else renderWaitingError();
+        if (checkpoint === null && !embeddedReplay) timer = setTimeout(loadCycle, refreshSeconds * 1000);
+      }
+    }
+  }
+
+  replaySelect.addEventListener('change', () => {
+    selectedCheckpoint = replaySelect.value === '' ? null : Number(replaySelect.value);
+    loadCycle();
+  });
+  window.addEventListener('online', () => {
+    if (!embeddedReplay && (selectedCheckpoint === null || requestError)) loadCycle();
+  });
+  window.addEventListener('offline', () => {
+    if (!embeddedReplay && shownCheckpoint === null) {
+      connected = false;
+      if (snapshot) render();
+    }
+  });
+  loadCycle();
+</script>
+</body>
+</html>

@@ -18,7 +18,8 @@ ALLOCATIONS = {
              ("Event Trading", "Sports", "Sports"),
              ("Event Trading", "Entertainment", "Entertainment"),
              ("Event Trading", "ShortExpiration", "ShortExpiration"),
-             ("Perps", "Directional", "Perps")],
+             ("Perps", "Directional", "Perps"),
+             ("Weather", "Chicago Temperature", "Chicago Temperature")],
     FX_PORTFOLIO: [(FX_HISTORY,"Replay","USD/JPY Historical"), (FX_FORWARD,"Forward Trial","USD/JPY Forward")],
     ETF: [("Index Tracking", "Replication", "replication")],
 }
@@ -56,7 +57,8 @@ def retail_sleeve(db, portfolio_id, ticker, product="binary"):
         try:
             leaf = {"KXPRESPERSON":"Retail","KXLUTNICKOUT":"Retail","KXOSCARPIC":"Entertainment",
                     "KXNCAAF":"Sports","KXBRENTD":"ShortExpiration","KXBRENTW":"ShortExpiration",
-                    "KXGOLDD":"ShortExpiration"}[series]
+                    "KXGOLDD":"ShortExpiration","KXHIGHCHI":"Chicago Temperature",
+                    "KXLOWTCHI":"Chicago Temperature"}[series]
         except KeyError as exc:
             raise ValueError(f"Choose a retail allocation for {series}") from exc
     row = db.execute("""SELECT sleeve_id FROM paper_book.strategy_directory

@@ -1,0 +1,66 @@
+.ti{max-width:1180px;font-variant-numeric:tabular-nums}
+.ti .ti-label{color:#48678d;font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
+.ti .ti-hero{background:#192e4d;color:white;padding:clamp(1.1rem,2.1vw,2rem);margin-top:.7rem;border-radius:.6rem}
+.ti .ti-hero .ti-label{color:#bdd7ff}
+.ti .ti-hero h1{color:white;font-size:clamp(1.85rem,3vw,2.8rem);margin:.6rem 0;max-width:37ch;text-wrap:balance}
+.ti .ti-hero p{color:#e8effc;max-width:76ch;font-size:1.08rem}
+.ti .ti-result,.ti .ti-grid{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:1rem}
+.ti .ti-result{gap:5%;padding-top:1.2rem;border-top:1px solid #536686;color:#d2dff2}
+.ti .ti-result strong{color:white;display:block;font-size:1.45rem}
+.ti .ti-track{margin:.35rem 0 .5rem;background:#364964;border-radius:9px;overflow:hidden}
+.ti .ti-track div{height:9px;background:#77d6c1}
+.ti section{border-radius:.55rem;background:white;border:1px solid #d5dff0;border-top:3px solid #7094ce;padding:1rem 1.25rem;min-width:0}
+.ti section+section{border-top-color:#9980c6}
+.ti section h2{margin:.15rem 0 .6rem;font-size:1.42rem}
+.ti h3{margin:.2rem 0 .5rem;font-size:1.15rem}
+.ti .ti-note{color:#465c79;font-size:.91rem}
+.ti .ti-math{display:flex;gap:.85rem 1.25rem;flex-wrap:wrap;margin:.8rem 0}
+.ti .ti-math span{color:#475d7e;font-size:.88rem}
+.ti .ti-math b{display:block;font-size:1.12rem;color:#172c4c}
+.ti input[type=range]{width:100%;accent-color:#365797;padding:0}
+.ti label{display:block;font-weight:650}
+.ti output{float:right}
+.ti select{margin-left:.4rem;max-width:100%;padding:.45rem .6rem;border-radius:5px;background:#f4f7fd;color:#203a62;border:1px solid #bbcbea;font-size:1rem}
+.ti .scroll{max-height:21rem;margin-top:1rem}
+.ti table{font-size:.93rem}
+.ti th{position:sticky;top:0}
+.ti table :is(th,td){padding:.5rem .55rem}
+.ti .scroll :is(th,td){white-space:nowrap}
+.ti .scroll :is(th,td):nth-child(5){text-align:right}
+.ti .scroll a+a{margin-left:.25rem}
+@media(max-width:1040px){.ti .ti-grid{grid-template-columns:1fr}}
+@media(max-width:550px){
+.ti section{padding:.85rem}
+.ti .ti-result{gap:.7rem;font-size:.85rem}
+.ti .ti-result strong{font-size:1.15rem}
+.ti table{font-size:.83rem}
+.ti table :is(th,td){padding:.48rem .35rem}
+.ti section select{margin:.35rem 0;display:block}
+.ti .ti-math{display:grid;grid-template-columns:1fr 1fr}
+}
+.ti [hidden]{display:none!important}
+.ti .ti-controls{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem 1.35rem}
+.ti .ti-context{margin:.9rem 0 1.15rem;padding:.85rem 1rem;background:#eff4fc;border-left:3px solid #5577af;border-radius:0 .4rem .4rem 0}
+.ti .ti-context p:first-child{margin-top:0}.ti .ti-context p:last-child{margin-bottom:0}
+.ti :is(#ti-contributors,#ti-overlays){scroll-margin-top:1rem}
+.ti-top,.ti .ti-sum,.ti-choices label{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.ti-top a,.ti section>a{display:block;margin:.45rem 0;font-weight:600}
+.ti .ti-sum{background:#edf3fc;padding:.7rem;border-radius:.3rem;margin:.65rem 0;color:#1d3d69}
+.ti .ti-sum b{font-size:1.17rem}
+.ti .ti-choices label,.ti .ti-toggle{display:flex;align-items:center;gap:.5rem;font-size:.97rem;font-weight:500;padding:.5rem 0;border-bottom:1px solid #dde4ef}
+.ti .ti-choices b{margin-left:auto}
+.ti input[type=checkbox]{flex:none;width:1.1rem;height:1.1rem;accent-color:#34599a}
+.ti .ti-history{margin-top:1rem}
+.ti .ti-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem;margin:1rem 0}
+.ti .ti-steps h3{font:500 1.3rem Georgia,serif;margin-top:.4rem}
+.ti .ti-overview h1{margin-top:.75rem}
+.ti-overview>p{max-width:80ch}
+.ti-overview .ti-grid a{border:1px solid #cdd9ed;border-top:4px solid #81a4de;display:flex;flex-direction:column;align-items:start;padding:1.35rem;background:#fff;color:#213758;text-decoration:none;border-radius:.6rem}
+.ti-overview .ti-grid a:nth-child(2){border-top-color:#385a87}
+.ti-overview .ti-grid a:nth-child(3){border-top-color:#9677bc}
+.ti-overview .ti-grid a:nth-child(4){border-top-color:#5ba799}
+.ti-overview .ti-grid a:hover{background:#edf3ff}
+.ti-overview h2{font-size:clamp(1.4rem,2vw,1.75rem);margin:.7rem 0 .25rem;text-wrap:pretty}
+.ti-overview b{color:#254b9e;text-decoration:underline;margin-top:auto;padding-top:.5rem}
+@media(max-width:1120px){.ti .ti-steps{grid-template-columns:1fr;gap:.7rem}}
+@media(max-width:550px){.ti .ti-choices label{font-size:.88rem}.ti .ti-result{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ti .ti-result strong{font-size:1.02rem}.ti-top a{margin:0}}

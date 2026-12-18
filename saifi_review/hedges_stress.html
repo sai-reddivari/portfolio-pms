@@ -1,0 +1,26 @@
+<h1>How much can a Fed contract offset in a bond selloff?</h1>
+<p>Falling Treasury and corporate bond prices hurt the fund. A contract on the Fed’s January rate decision pays only if the upper bound exceeds 4.50%. Credit losses alone can leave you paying the premium on top of the portfolio loss.</p>
+<section id="size-hedge" class="hz">
+  <div class="hz-label">Portfolio stress test · Paper simulation</div>
+  <h2>Compare the booked hedge with a larger position</h2>
+  <p>The Technical Guide models 50,000 Fed contracts on December 9 holdings. The paper fund booked 1,000 Fed and 500 GDP contracts. Changing sizes here leaves both tickets intact.</p>
+  <div class="hz-actions">
+    <button id="guide-preset" type="button">Guide example · 50,000 Fed</button>
+    <button id="booked-preset" type="button">Booked sizes · 1,000 Fed + 500 GDP</button>
+    <button id="bare-preset" type="button">Remove both</button>
+  </div>
+  <div class="hz-controls">
+    <label>Holdings under stress<select id="stress-date">
+      <option value="ORIGINAL_CENTS">Dec 9, 2026 · Original review</option>
+      <option value="RECENT_CENTS">Dec 16, 2026 · Updated</option>
+    </select></label>
+    <label>Fed YES at 4¢<input id="fed-units" type="number" step="1" value="50000" min="0" max="100000"></label>
+    <label>GDP NO at 9¢<input id="gdp-units" type="number" step="1" value="0" min="0" max="100000"></label>
+  </div>
+  <div class="hz-controls">
+    <label>Jan 27, 2027 · Fed upper bound<select class="outcome" id="fed-result"><option value="pays">Above 4.50% · Pays</option><option value="misses">4.50% or lower · Misses</option></select></label>
+    <label>Q4 2026 · US GDP growth<select class="outcome" id="gdp-result"><option value="misses">Above 1% · Misses</option><option value="pays">1% or lower · Pays</option></select></label>
+  </div>
+  <div id="stress-result" aria-live="polite"></div>
+  <small>Each winning contract pays $1. Figures assume one fill per contract type at the historical limit, with an estimated taker fee rounded up to the cent. Large fills may be unavailable at that price. The holdings shock stays fixed across settlement outcomes. No live pricing or trading.</small>
+</section>

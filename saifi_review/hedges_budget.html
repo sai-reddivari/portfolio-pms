@@ -1,0 +1,17 @@
+<div class="hz" id="protection" hidden>
+  <div class="hz-label">Outcome calculator · Historical simulation</div>
+  <h3>How much of an early playoff loss can you cover?</h3>
+  <p id="protection-holding"></p>
+  <div class="hz-controls">
+    <label>Loss reduction target ($)<input type="number" step="0.01" min="0" max="1000000" id="protection-goal" value="50"></label>
+    <label>Spending limit with fees ($)<input type="number" step="0.01" min="0" max="1000000" id="protection-budget" value="20"></label>
+    <button type="button" id="protection-reset" class="hz-quiet">Reset example</button>
+  </div>
+  <div aria-live="polite" id="protection-result"></div>
+  <div class="hz-actions">
+    <button type="button" id="protection-match"></button>
+    <button type="button" id="protection-preview" class="hz-quiet"></button>
+    <button type="button" id="protection-ten" class="hz-quiet">Try 10 contracts</button>
+  </div>
+  <p id="protection-limit"></p>
+</div>

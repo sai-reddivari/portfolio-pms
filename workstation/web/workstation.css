@@ -43,6 +43,9 @@ nav a,nav a.subnav{color:#fff;font-size:.9rem}
 .portfolio-dashboard>section:nth-child(3){border-top-color:#9a80c0}
 .portfolio-dashboard>section:nth-child(4){border-top-color:#806ca2}
 .guide-intro{max-width:840px;margin:.6rem 0 1.6rem}.guide-intro p{font:clamp(1.05rem,1.6vw,1.32rem)/1.45 Georgia,serif;color:#465267}
+.guide-desk{background:#192e50;color:#edf4ff;border-radius:.55rem;padding:1.15rem 1.35rem;margin:1rem 0}
+.guide-desk h2{color:white;margin:0}.guide-desk p{margin:.6rem 0 .85rem}
+.guide-desk .ops-links a{color:#c9dcff}.guide-desk .ops-links a:first-child{color:#fff}
 .guide-operations{background:#eaf1fc;border:1px solid #cedbf0;border-radius:.45rem;padding:1.05rem 1.3rem}
 .guide-operations h2,.guide-notes h2{margin:.1rem 0 .65rem}
 .ops-links{display:flex;gap:.6rem 1.6rem;flex-wrap:wrap}.ops-links a{color:#2b4e88;font-weight:600}
@@ -89,3 +92,60 @@ body:not(.area-guide) main>h1{border-left:4px solid var(--section-color);padding
 tfoot th,tfoot td,.amount-total td,.total-label th{font-weight:650;background:#edf2fa;color:#213653}
 tfoot tr:first-child>*,.total-label th{border-top:2px solid #acbad1}
 .total-label th{text-align:left}
+
+.architecture-panel{background:#f4f1fb;border:1px solid #dad3eb;border-radius:.45rem;padding:1.05rem 1.3rem;margin-bottom:1rem}
+.architecture-panel h2{margin:0}.architecture-panel p{max-width:80ch;margin:.55rem 0}.architecture-panel a,.guide-download{font-weight:650}
+.architecture-links{display:flex;align-items:baseline;flex-wrap:wrap;gap:.5rem 1.5rem;font-size:1rem}
+.architecture-links .source-link{color:#40516b;font-weight:400;text-decoration:underline}
+@media(max-width:599px){
+ .architecture-links{flex-direction:column;align-items:flex-start;gap:0}
+ .architecture-links a{display:inline-flex;align-items:center;gap:.25em;min-height:44px}
+}
+.technical-guide{max-width:66rem}.technical-guide header{padding:.4rem 0 .9rem}.technical-guide h1 span{display:block;font:600 1.2rem/1.5 system-ui;color:#465d85}
+.guide-flow{background:#192945;color:#fff;padding:1.4rem;border-radius:.4rem}.guide-flow h2,.guide-flow h3{color:inherit;margin:0}
+.guide-flow ol,.guide-examples{display:grid;gap:1rem}.guide-flow ol{padding:0;list-style:none;grid-template-columns:repeat(4,minmax(0,1fr))}
+.guide-flow li{border-top:2px solid #a9bded;padding-top:.7rem}.guide-flow p,.guide-examples p{margin:.4rem 0}
+.guide-examples{grid-template-columns:repeat(2,minmax(0,1fr))}.guide-examples section{border-top:2px solid #c9c4de;padding-top:.6rem}.guide-examples h3{margin:0}
+.technical-guide footer{margin-top:1.2rem;padding:1rem;background:#ecf2fb}.technical-guide footer h2{margin:0}
+@media(max-width:700px){.guide-flow ol,.guide-examples{grid-template-columns:1fr}}
+@media print{
+ @page{size:letter;margin:.5in}
+ body:has(.technical-guide){background:#fff;font:10.5pt/1.37 Arial,sans-serif;color:#182945;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body:has(.technical-guide) :is(aside,.skip,.architecture-links){display:none}
+ body:has(.technical-guide) :is(.layout,main){display:block;width:auto;max-width:none;padding:0;margin:0}
+ .technical-guide h1{font-size:27pt;margin:0}.technical-guide h2{font-size:16pt;margin:.65em 0 .3em}.technical-guide h3{font-size:12pt}
+ .technical-guide header,.guide-flow{padding:8pt}.technical-guide header p,.technical-guide footer p{margin:.35em 0}
+ .guide-flow ol{grid-template-columns:repeat(4,1fr);gap:10pt;margin:.55em 0}.guide-flow p{font-size:9.5pt}
+ .guide-examples{grid-template-columns:1fr 1fr}.technical-guide footer{margin-top:.5em;padding:8pt}
+}
+@media print{
+ @page guide-sheet{size:letter;margin:.35in .44in}
+ body:has(.technical-guide){page:guide-sheet}
+ .technical-guide{font:10pt/1.3 Arial,sans-serif}
+ .technical-guide header{padding:0 0 5pt}
+ .technical-guide h2{margin:5pt 0 3pt}.technical-guide h1 span{display:inline;margin-left:9pt}.technical-guide .guide-flow ol{margin-bottom:0}
+ .technical-guide>p{margin:5pt 0}
+ .guide-examples{gap:7pt 13pt}
+ .guide-examples section{padding-top:4pt}
+ .guide-examples p{margin:3pt 0 0}
+ .technical-guide footer{margin-top:7pt}
+}
+
+.asset-coverage{margin:1rem 0;padding:1.05rem 1.3rem;border:1px solid #cedbf0;border-radius:.45rem;background:#eaf1fc}
+.asset-coverage h2{margin:0 0 .65rem}
+.asset-coverage dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:0}
+.asset-coverage dt{color:#233b60;font-weight:650}
+.asset-coverage dd{margin:.2rem 0 0}
+@media screen and (max-width:700px){.asset-coverage dl{grid-template-columns:1fr;gap:.65rem}}
+@media print{
+ .technical-guide .asset-coverage{margin:5pt 0;padding:5pt 8pt}
+ .technical-guide .asset-coverage h2{margin:0 0 2pt;font:700 10pt/1.2 Arial,sans-serif}
+ .asset-coverage dl{gap:8pt;font-size:9pt;line-height:1.18}.asset-coverage dd{margin:1pt 0 0}
+}
+
+aside .brand{border-bottom:0;padding-bottom:0}
+.guide-nav{padding:.45rem 0 .6rem;border-bottom:1px solid #3a4a62}
+.guide-nav a{display:flex;align-items:center;gap:.4rem;padding:.4rem .55rem .4rem 1.1rem;font:680 1.1rem/1.3 system-ui;color:#c3d7ff}
+.guide-nav a[aria-current=page]{box-shadow:inset 2px 0 #c3d7ff}
+.guide-nav a:focus-visible{outline:2px solid #c3d7ff;outline-offset:2px}
+@media(max-width:760px){.guide-nav a{min-height:44px;box-sizing:border-box}}

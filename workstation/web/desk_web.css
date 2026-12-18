@@ -1,0 +1,37 @@
+.pd{max-width:1440px;margin:auto;color:#172943;--a:#2754a3;--green:#08675e}
+.pd header,.pd .tabs,.pd .bar,.pd .row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}
+.pd header,.pd .bar{justify-content:space-between}
+.pd .eyebrow{font-weight:700;font-size:.75rem;letter-spacing:.13em;text-transform:uppercase;color:#345c9b}
+.pd h1{font-size:clamp(2rem,3vw,3.1rem);margin:.4rem 0 .9rem}
+.pd h2{margin:0 0 .6rem;font-size:1.5rem}.pd h3{margin:.6rem 0}
+.pd .tabs{gap:.1rem;border-bottom:1px solid #cbd6e7;margin-bottom:1.2rem}
+.pd .tabs button{background:transparent;color:#495c78;border-radius:0;border:0;border-bottom:3px solid transparent;font-size:.95rem;padding:.7rem .9rem}
+.pd .tabs button[aria-current]{color:#224c98;border-color:#3864b0;font-weight:700}
+.pd .panel,.pd .hero{margin:1rem 0;padding:clamp(.9rem,1.4vw,1.4rem);border-radius:.65rem;border:1px solid #d7dfed;background:white;min-width:0}
+.pd .hero{background:#192f50;color:#edf4ff;padding:1.45rem}.pd .hero h2,.pd .hero strong{color:white}.pd .hero p{max-width:78ch}
+.pd .hero button{background:#e3edff;color:#173661;border:none}
+.pd .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.pd .grid2 .panel{margin:0}.pd .numbers{display:flex;flex-wrap:wrap;gap:1.3rem 2.5rem;margin:.4rem 0}
+.pd .numbers strong{display:block;font:1.65rem Georgia,serif;margin-top:.25rem}
+.pd .numbers span{font-size:.87rem}
+.pd button,.pd input,.pd select,.pd textarea{font:inherit;padding:.55rem .65rem;border-radius:.35rem;border:1px solid #b9c6da;background:#fff;color:#192e50;min-width:0;max-width:100%}
+.pd button{background:#274e90;border-color:#274e90;color:white;cursor:pointer;font-weight:600;font-size:.9rem}
+.pd button.quiet{background:#f4f7fc;color:#274e90;border-color:#cbd9ef}
+.pd button:disabled{opacity:.55;cursor:default}
+.pd label{font-size:.88rem;font-weight:600;gap:.3rem;min-width:0}
+.pd label>*{font-weight:400!important}.pd input[type=number]{width:9rem}.pd textarea{width:100%;min-height:4rem}
+.pd .wide{width:100%}.pd .meta,.pd small{font-size:.85rem;color:#52647d;line-height:1.5}
+.pd #msg:empty{display:none}.pd #msg,.pd .hint{background:#e5f4f1;color:#105951;border-radius:.4rem;padding:.85rem 1rem}
+.pd #msg.err,.pd .bad{background:#fff1e9;color:#8c3915}
+.pd .ok{color:var(--green);font-weight:700}.pd .soft{background:#eef3fc}
+.pd .scroll{margin:.65rem 0}.pd td,.pd th{white-space:nowrap;padding:.62rem;font-size:.88rem;text-align:right}
+.pd th:first-child,.pd td:first-child{text-align:left}
+.pd summary{color:#284f99;font-weight:600}.pd .leg{display:flex;align-items:end;flex-wrap:wrap;gap:.6rem;margin-bottom:.5rem}
+.pd tr.focus td{background:#e2f4ef}.pd a{cursor:pointer}
+@media(max-width:1050px){.pd .grid2{grid-template-columns:1fr}}
+@media(max-width:640px){.pd .tabs button{padding:.45rem .5rem;font-size:.85rem}.pd .numbers{gap:1rem}.pd .numbers strong{font-size:1.3rem}.pd .hero{padding:1rem}.pd label{max-width:100%}}
+
+.pd [hidden]{display:none!important}
+.pd #create label{display:flex;flex-direction:column;flex:1 1 11rem}
+.pd #create label:first-child{flex-basis:15rem}
+.pd #create label>*{width:100%}

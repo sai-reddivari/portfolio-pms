@@ -11,9 +11,10 @@ import psycopg
 ROOT = Path(__file__).resolve().parents[2]
 PRIVATE = ROOT / ".local-runtime" / "etf-reporting"
 PGDATA = PRIVATE / "cluster"
+LOCAL_BIN = ROOT / ".local-runtime" / "postgres-18" / "bin"
 BIN = Path(os.environ.get("PMS_TEST_PG_BIN") or
-           (Path(shutil.which("pg_ctl")).parent if shutil.which("pg_ctl") else
-            "/private/tmp/pms-postgres-runtime/bin"))
+           (LOCAL_BIN if (LOCAL_BIN / "pg_ctl").is_file() else
+            Path(shutil.which("pg_ctl") or "/private/tmp/pms-postgres-runtime/bin/pg_ctl").parent))
 
 
 def prepare():
